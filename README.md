@@ -2,41 +2,41 @@
 
 用 Chrome 或 Edge 打开 [index.html](index.html)。17 页，16:9 投影，完整讲解约 15–17 分钟，最后进入实机。换电脑时请复制整个 `classroom-tech` 目录。课堂交互、角色画面、原声、讲稿和 34 段源码摘录均可断网使用。
 
-## 部署到腾讯云
+## 从 GitHub 部署到腾讯云
 
-课件是静态网站，服务器用 Nginx 提供网页和素材即可。实机游戏仍由最后一页的外部链接打开。
+以下命令在腾讯云服务器的 SSH 终端运行，示例环境为 Ubuntu / Debian 和默认 Nginx 站点。课件随 `main` 分支更新，最后一页的海报与“打开实机演示”按钮都通向原游戏。
 
-**1. 在本机上传。** 从[课件发布页](https://github.com/JmCake/BeanMotion-Classroom/releases/tag/classroom-17p)下载 `BeanMotion-Classroom.tar.gz`，在文件所在目录打开 PowerShell，将下面的地址替换为你的服务器。如果已经配置 SSH 别名，也可以直接把别名填入 `$server`。
-
-```powershell
-$server = "ubuntu@你的服务器公网IP"
-scp ./BeanMotion-Classroom.tar.gz "${server}:~/BeanMotion-Classroom.tar.gz"
-ssh $server
-```
-
-**2. 在服务器发布。** 下面适用于 Ubuntu / Debian 的默认 Nginx 站点。首次部署到新服务器时，先安装并启动 Nginx。
+### 首次配置只读密钥
 
 ```bash
-sudo apt-get update && sudo apt-get install -y nginx
+sudo apt-get update && sudo apt-get install -y git nginx rsync openssh-client
+mkdir -p -m 700 ~/.ssh
+test -f ~/.ssh/beanmotion_github || ssh-keygen -t ed25519 -f ~/.ssh/beanmotion_github -N '' -C beanmotion-tencent
+cat ~/.ssh/beanmotion_github.pub
+```
+
+复制最后一行打印的完整公钥。在仓库的 Deploy keys 页面点 **Add deploy key**，标题填 `tencent-beanmotion`，粘贴公钥，保留默认只读权限。[打开本仓库的 Deploy keys](https://github.com/JmCake/BeanMotion-Classroom/settings/keys) · [GitHub 部署密钥说明](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
+
+### 克隆与首次发布
+
+```bash
+git clone -c core.sshCommand="ssh -i $HOME/.ssh/beanmotion_github -o IdentitiesOnly=yes" \
+  --branch main git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Classroom"
+cd "$HOME/BeanMotion-Classroom"
 sudo systemctl enable --now nginx
-```
-
-把发布包解压到站点的 `beanmotion` 子目录。已有宝塔或自定义站点时，在第一行填写该站点实际的文档根目录。
-
-```bash
-site_root=/var/www/html
-sudo install -d -m 755 "$site_root/beanmotion"
-sudo tar --no-same-owner -xzf "$HOME/BeanMotion-Classroom.tar.gz" -C "$site_root/beanmotion"
+bash deploy/publish.sh
 curl -fsSI http://127.0.0.1/beanmotion/
 ```
 
-**3. 打开课件。** 浏览器访问 `http://你的服务器公网IP/beanmotion/`。使用已有域名站点时，以该站点的域名和协议为准。腾讯云轻量实例在防火墙中允许课堂访问来源的 TCP 80；CVM 在安全组入站规则设置相同端口。已有 HTTPS 站点使用 TCP 443。[腾讯云轻量实例防火墙](https://cloud.tencent.com/document/product/1207/44577/) · [腾讯云 CVM 安全组](https://cloud.tencent.com/document/faq/215/30106)
+默认发布到 `/var/www/html/beanmotion/`，浏览器打开 `http://服务器公网IP/beanmotion/`。宝塔或已有域名站点可指定该站点的子目录，例如 `bash deploy/publish.sh /www/wwwroot/example.com/beanmotion`，并使用已有域名访问。脚本将网页、脚本、样式与美术素材同步到指定目录，Git 工作副本保存在用户主目录。
 
-后续修改课件后，在本机仓库根目录提交更新，然后用下面的命令重新生成发布包。再执行上面的上传与解压步骤即可更新网站。
+### 以后更新
 
 ```bash
-git archive --format=tar.gz --output=../BeanMotion-Classroom.tar.gz HEAD -- index.html '*.css' '*.js' assets
+cd "$HOME/BeanMotion-Classroom" && git pull --ff-only && bash deploy/publish.sh
 ```
+
+自定义目录时，在更新命令末尾也填上首次使用的发布路径。腾讯云轻量实例在防火墙中允许课堂访问来源的 TCP 80；CVM 使用安全组入站规则。已有 HTTPS 站点使用 TCP 443。[腾讯云轻量实例防火墙](https://cloud.tencent.com/document/product/1207/44577/) · [腾讯云 CVM 安全组](https://cloud.tencent.com/document/faq/215/30106)
 
 ## 展示顺序
 
@@ -51,7 +51,7 @@ git archive --format=tar.gz --output=../BeanMotion-Classroom.tar.gz HEAD -- inde
 | 14 | 真人联机 PK | 看六位房间码、公共随机种子、同步开赛时间和比分消息怎样连接两位玩家。 |
 | 15 | 3D 运动对手 | 切换 Sports RAYNOS-chan 的实机动作定格，显示或隐藏同时刻的双掌与胸口坐标。 |
 | 16 | Live2D 小贝 | 触发三类游戏事件，看原版欢呼动作与气泡，点击试听项目自带的 Stella 台词。 |
-| 17 | 实机接力 | 完成一局体感挑战，再看小贝反馈、奖励与食物换算。打开实机需要网络。 |
+| 17 | 实机接力 | 手机扫描原版海报，或点击按钮进入实机。点海报可在新标签页放大。打开实机需要网络。 |
 
 ## 演示工具
 
