@@ -1,6 +1,6 @@
 # BeanMotion · 摄像头怎样读懂身体？
 
-打开[十页互动课件](index.html)。建议用约 4 分钟讲摄像头、人体关键点与表情驱动，再用约 2–3 分钟展示项目特色。可直接离线打开 HTML；三个实机截图位留给讲者后续补图。
+打开[十页互动课件](index.html)。按 **N** 可读本页讲词和操作提示。建议用约 4 分钟讲摄像头、人体关键点与表情驱动，再用约 2–3 分钟展示项目特色。可直接离线打开 HTML；三个实机截图位留给讲者后续补图。
 
 | 页码 | 课堂问题 | 可演示的变化 |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 
 图解使用预设输入。第 3 页以示意图解释模型输出，坐标转换调用原函数。小贝的转头、眼皮及嘴型由原 Live2D 模型渲染；语音页采用项目收录的时长问答录音，响度曲线从这段录音取样，嘴型以五档开度表示。课件的静态回放可离线使用；原游戏的在线识别与生成另有服务接口。房间联机留在功能赛道和备课实验。[原项目源码](https://github.com/xxx-hhhhhh/BeanMotion/tree/2f22d979d818c611c173b9a603e52278de2b8945) · [MediaPipe 人体姿态模型](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) · [Live2D 网格说明](https://docs.live2d.com/en/cubism-editor-manual/artmesh/)
 
-[十页画面总览](output/playwright/vision-story.jpg) · [上一版九页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/43a0b6e52dbfcff55b224a27cf47c359dc5e0ac7) · [原正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main) · [详细备课实验](lab.html)
+[十页画面总览](output/playwright/vision-story.jpg) · [改写前的十页版](https://github.com/JmCake/BeanMotion-Classroom/tree/6815d046289e61907108241f0d7ec97568d103a9) · [上一版九页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/43a0b6e52dbfcff55b224a27cf47c359dc5e0ac7) · [原正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main) · [详细备课实验](lab.html)
 
 ## 后续补实机图
 

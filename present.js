@@ -114,7 +114,12 @@ function sourceForPage(){
   }).join(' · ');
 }
 function notesMarkup(){
-  return '<div class="notes"><span class="micro">讲解要点</span><p>'+notes[page][0]+'</p><span class="micro">现场操作</span><p>'+notes[page][1]+'</p><div class="source">源码依据 · '+commit.slice(0,7)+'<br>'+sourceForPage()+'</div></div>';
+  const paragraphs=notes[page][0].split('\n\n').map(speech=>{
+    const paragraph=document.createElement('p');
+    paragraph.textContent=speech;
+    return paragraph.outerHTML;
+  }).join('');
+  return '<div class="notes"><span class="micro">本页讲稿</span>'+paragraphs+'<span class="micro">配合画面的操作</span><p>'+notes[page][1]+'</p><div class="source">源码依据 · '+commit.slice(0,7)+'<br>'+sourceForPage()+'</div></div>';
 }
 function showPanel(kind){
   panelKind=kind;panelOpener=document.activeElement;

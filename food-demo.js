@@ -23,7 +23,10 @@ function showEnergy() {
     }
   }
   const scale = $('#portion-scale');
-  if (scale) scale.textContent = '每格代表 '+perTick+' 份 · 三种食物分别换算';
+  if (scale) {
+    const berries = portions.find(food=>food.id==='strawberry');
+    scale.textContent = kcal+' 千卡 ÷ 每颗 3.84 千卡 ≈ '+Number(berries.count.toFixed(1))+' 颗草莓　·　每格 '+perTick+' 份';
+  }
 }
 for (const control of $$('.energy-settings input,.energy-settings select')) control.addEventListener('input', showEnergy);
 showEnergy();

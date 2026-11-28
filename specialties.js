@@ -59,11 +59,11 @@ function showSolo(step) {
     lineSvg(board,[mid,[mid[0]-36,mid[1]-23],[mid[0]-105,mid[1]-23]],cvColors.ink,2);
     labelSvg(board,mid[0]-40,mid[1]-32,'双掌中点',{fill:cvColors.ink,'text-anchor':'end','font-size':22});
   }
-  $('#solo-title').textContent = choosing ? '下一颗，挑最近的。' : hitting ? '双掌伸到了，才计分。' : '把立体的手，落到平面上。';
-  $('#solo-description').textContent = choosing ? '挥球对手计算自己到每颗未吃豆的距离。图中的 A 离它最近，成为下一次挥击的目标。'
-    : hitting ? '把这一帧的双掌位置送进挥球引擎。双手靠拢，中点进入普通豆的命中范围，这一分记在电脑对手名下。'
-    : '游戏让索尼角色的骨架朝目标挥动。虚拟相机把立体模型的双掌和胸口投到平面赛场，青点就是这一帧的结果。';
-  $('#solo-reading').textContent = choosing ? '决策起点 → 比较三段距离 → 选 A' : hitting ? '原挥球引擎判定　+' + evaluateSwing() + ' 分' : '3D 模型骨骼 → 相机投影 → 2D 赛场坐标';
+  $('#solo-title').textContent = choosing ? '虚线指向最近的豆' : hitting ? '这次挥手碰到了 A' : '手在三维空间，豆在屏幕上';
+  $('#solo-description').textContent = choosing ? '每次选目标，电脑都会比较自己与剩余豆子的距离。这一回 A 最近，先向它出手。'
+    : hitting ? '这一帧双手已经合拢，两掌中点也进了 A 的命中范围。挥球规则据此给电脑对手加分。'
+    : '虚拟相机把模型上的双掌投到赛场里，图上的两个青点就是它们落下的位置。现在手和豆子可以在同一张图上比距离了。';
+  $('#solo-reading').textContent = choosing ? '已选目标 A　·　等待挥击' : hitting ? '电脑对手本次得分　+' + evaluateSwing() + ' 分' : '挥球看两掌中点　·　青色胸口点供闪避使用';
 }
 choices('solo',showSolo);
 showSolo('aim');

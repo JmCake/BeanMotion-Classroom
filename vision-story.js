@@ -40,10 +40,11 @@ function renderCameraFrame() {
     lineSvg(svg,[[wx,y],[stop,y-25]],'#8e244c',2);
     labelSvg(svg,stop+(right?5:-5),y-26,'左腕 #15',{fill:'#702142','text-anchor':right?'start':'end','font-size':18});
   }
+  const positionPct=Math.round((reflected?1-nx:nx)*100);
   const info={
-    image:['这一帧只有像素。','摄像头送来一张抬手的画面。程序先在图像中定位人体，再估计肩、肘、腕等部位的位置。','输入 · 视频的一帧'],
-    pose:['33 个点勾出身体。','每个点都有固定编号和位置。连线只是帮人读图；程序可以单独取出左腕，也可以同时取出双肩。','输出 · 33 个人体关键点'],
-    map:['同一个手腕，要落在同一个地方。','左腕在原图的横向位置约占图宽的 '+Math.round(nx*100)+'%。切换镜像，坐标和画面一起翻转，标记依然贴着手腕。','赛场 1200 × 676　·　左腕 ('+Math.round(point.x)+', '+Math.round(point.y)+') px']
+    image:['先在画面里找到人','框里的人由许多像素组成。姿态模型在这个区域里估计肩、肘和手腕的位置。','这张图里能看见手腕，还没有标出坐标。'],
+    pose:['15 号点代表本人的左腕','模型用固定编号标记身体部位。肩膀、手肘、手腕各有各的编号，抬手时变的是坐标。','这套人体模型一次给出 33 个关键点。'],
+    map:[reflected?'镜像后，左腕到了画面左侧':'左腕在画面右侧','从画面左边往右量，手腕在图宽的约 '+positionPct+'% 处。切换镜像，留意哪个坐标变了。','赛场 1200 × 676　·　左腕 ('+Math.round(point.x)+', '+Math.round(point.y)+') px']
   }[frameLayer];
   $('#frame-title').textContent=info[0];$('#frame-copy').textContent=info[1];$('#frame-read').textContent=info[2];$('#frame-flip-wrap').hidden=!mapped;
   svg.dataset.markers = String(skeleton ? framePoints.length : 0);
@@ -62,16 +63,16 @@ function renderRig() {
   let title,copy,reading,setting,asset,caption;
   if(rigAction==='turn'){
     const yaw=Math.round(pose.ParamAngleX);
-    title='转动头，改变脸的朝向。';copy='脸部模型估计头相对正面的角度，再把角度交给小贝。试着切换镜像，观察鼻尖和脸颊。';
-    reading='水平转头 +20°';setting=(yaw>0?'+':'')+yaw+'°';asset=yaw>0?'turn-pos':'turn-neg';caption='头部角度改变 · 原模型定格';
+    title='看鼻尖相对帽檐的位置';copy='模型先估计玩家偏离正面多少度，再让小贝转过相应的角度。试试镜像，看看她转向哪边。';
+    reading='转头 +20°';setting=(yaw>0?'+':'')+yaw+'°';asset=yaw>0?'turn-pos':'turn-neg';caption='对照鼻尖和脸颊 · 原模型定格';
   } else if(rigAction==='blink'){
     const side=mirrored?'右眼':'左眼';
     const openness=mirrored?pose.ParamEyeROpen:pose.ParamEyeLOpen;
-    title='半眨眼，眼皮也能停在半途。';copy='模型分别给两只眼睛一个闭合分数。程序放大闭合变化，再换成眼皮的张开程度。镜像决定由哪只眼接收。';
-    reading='左眼闭合 40%';setting=side+'开 '+Math.round(openness*100)+'%';asset=(mirrored?'right':'left')+'-part';caption='眼皮网格改变 · 原模型定格';
+    title='眼皮可以停在半途';copy='玩家左眼的闭合分数是 0.40。程序乘以 1.35，得到闭合 54%，小贝的眼睛就还张开 46%。';
+    reading='左眼闭合 40%';setting=side+'开 '+Math.round(openness*100)+'%';asset=(mirrored?'right':'left')+'-part';caption='切换镜像，比较两只眼 · 原模型定格';
   } else {
-    title='嘴张多大，立绘就跟多少。';copy='面部模型给出下巴张开的分数。项目把分数放大 1.6 倍，并限制到模型可用范围。';
-    reading='张嘴分数 0.625';setting='张口 '+Math.round(pose.ParamA*100)+'%';asset='vowel-4';caption='嘴部开度改变 · 原模型定格';
+    title='再看同一张脸上的嘴';copy='下巴张得越开，面部模型给的分数越高。这次是 0.625，乘以游戏设定的 1.6，正好让嘴张到最大。';
+    reading='张嘴分数 0.625';setting='张口 '+Math.round(pose.ParamA*100)+'%';asset='vowel-4';caption='嘴部参数达到上限 · 原模型定格';
   }
   $('#rig-title').textContent=title;$('#rig-copy').textContent=copy;$('#rig-input').textContent=reading;$('#rig-output').textContent=setting;
   $('#rig-caption').textContent=caption;$('#rig-actor').src='assets/vision/mao-'+asset+'.webp';$('#rig-actor').alt='小贝模型：'+setting;
@@ -82,9 +83,9 @@ $('#rig-mirror').addEventListener('change',renderRig);
 renderRig();
 
 const voiceText = {
-  listen:['把问题听成文字。','单次语音输入先录下玩家的话，送去识别。聊天模块收到的是一句可以读取的文字。','识别结果示例　“一局能玩多久？”'],
-  reply:['同一个问题，要看人在什么时候问。','开局前可以回答可选时长；比赛中则能用本局时长和剩余时间回答。游戏把对局信息交给回复模块。','开局前的示例回复　“开局时可以选 30、60 或 90 秒。”'],
-  speak:['一边播声音，一边推嘴型。','在线语音合成把回复文字变成声音，分段送来播放。小贝按每一小段声音的响度张嘴。拖动声波，找找她何时闭嘴。','离线演示 · 使用项目收录的同一句原声']
+  listen:['这句话先变成一行字','点语音输入时，游戏录下玩家的声音，交给语音识别。识别出的这行文字会送去提问。','本例识别出的问题　“一局能玩多久？”'],
+  reply:['什么时候问，会影响答案','游戏把对局信息和问题一起交给回复模块。开局前能说有哪些时长，比赛中还能说这一局剩多少秒。','这次提问发生在开局前。'],
+  speak:['把录音停在两个词之间','在线回复可以合成语音，分段播放。播放器一小段一小段地量声音的响度，再用它控制小贝的嘴张多大。','拖到波形高处，再拖到平坦处，对照小贝的嘴。']
 };
 const clip=$('#voice-clip'),scrub=$('#voice-scrub'),wave=$('#voice-wave');
 let activeVoiceStep='listen',voiceTick=0,playRequest=0;
