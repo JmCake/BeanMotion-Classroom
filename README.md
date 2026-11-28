@@ -1,18 +1,19 @@
-# BeanMotion 互动课堂
+# BeanMotion · 计算机视觉课堂
 
-用 Chrome 或 Edge 打开 [六页课堂课件](index.html)。建议用 3–4 分钟讲完，再进入实机。课堂围绕同一次挥手，只讲三个问题。
+打开 [七页课件](index.html)。建议讲解约 5 分钟，然后切入实机。整套课件、角色定格和投影实验支持离线播放。实机入口需要联网。
 
-| 页码 | 投影内容 |
-| --- | --- |
-| 1–2 | 从开场海报走进六站功能赛道。点选站点，在本页了解项目。 |
-| 3 | **游戏怎么知道手在哪里？** 拖动骨架的双手，看运动豆跟随双掌中点。 |
-| 4 | **两帧之间经过一颗豆，能吃到吗？** 先猜，再慢放这一次挥手。 |
-| 5 | **小贝怎么知道你吃到了豆？** 把上一页产生的命中消息交给小贝，看她的反应。 |
-| 6 | 运动豆冲线。点击“打开实机演示”，或用“扫码进入”出示二维码。 |
+| 页码 | 课堂问题 | 图上可以做什么 |
+| --- | --- | --- |
+| 1–2 | 运动馆里的哪些功能用到了视觉？ | 从开场海报进入原功能赛道，六个站点均可原地查看。 |
+| 3 | 模型给出人体关键点，掌心的位置从哪里来？ | 放大手腕、食指和小指，切换指尖遮挡，观察估算点移动。 |
+| 4 | 手停稳时为什么会抖，快速挥动时怎样跟手？ | 在同一段教学采样上查看静止和快挥，逐帧对照原始位置和滤波输出。 |
+| 5 | 只有肩和髋，游戏怎样估算胸口？ | 切换挥臂、下蹲，观察两中点连线上 30% 处的位置。 |
+| 6 | 玩家闭左眼，小贝闭哪只眼？ | 固定玩家动作，切换镜像，对照双眼信号与原角色模型的定格。 |
+| 7 | 实机接力 | 在冲线页打开真实游戏，或按需显示原二维码。 |
 
-投影中的骨架是教学示意。碰撞实验使用两次预设手位调用原游戏的挥球引擎，随后将它实际发出的普通豆事件送入原欢呼规则。课件主体、素材、讲稿和源码摘录都可离线使用。实机入口需要联网。
+图中的身体坐标、轨迹与眨眼信号均为教学样本。掌心估计、自适应滤波和左右眼映射调用项目原函数。胸口图使用项目的插值比例。小贝的三种眼部状态使用原角色模型渲染，分别对应双眼睁开、角色左眼闭合、角色右眼闭合。[人体模型说明](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) · [面部模型说明](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker)
 
-[六页画面预览](output/playwright/brief-overview.jpg) · [备课用的详细实验](lab.html) · [原版课件分支](https://github.com/JmCake/BeanMotion-Classroom/tree/main)
+[七页画面预览](output/playwright/vision-overview.jpg) · [详细备课实验](lab.html) · [上一版六页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/preview/principles) · [最初的正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main)
 
 ## 从 GitHub 发布试讲版
 
@@ -20,27 +21,27 @@
 
 ```bash
 git clone -c core.sshCommand="ssh -i $HOME/.ssh/beanmotion_github -o IdentitiesOnly=yes" \
-  --branch preview/principles git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Principles"
-cd "$HOME/BeanMotion-Principles"
-bash deploy/publish.sh /var/www/html/beanmotion-principles
+  --branch preview/computer-vision git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Vision"
+cd "$HOME/BeanMotion-Vision"
+bash deploy/publish.sh /var/www/html/beanmotion-vision
 ```
 
-默认 Nginx 静态站点可直接访问 `/beanmotion-principles/`。如果该站点把 `/` 代理给 Express，在**实际接收课堂域名或 IP 的现有 `server` 块**中加入下面这一段，使 Nginx 直接提供这个子目录。
+默认 Nginx 静态站点可直接访问 `/beanmotion-vision/`。如果该站点把 `/` 代理给 Express，在**实际接收课堂域名或 IP 的现有 `server` 块**中加入下面这一段，使 Nginx 直接提供这个子目录。
 
 ```nginx
-location ^~ /beanmotion-principles/ {
+location ^~ /beanmotion-vision/ {
     root /var/www/html;
     index index.html;
     try_files $uri $uri/ =404;
 }
 ```
 
-改过 Nginx 配置后执行 `sudo nginx -t && sudo systemctl reload nginx`。在浏览器用上课时的域名或 IP 打开 `/beanmotion-principles/`。如果通过域名区分站点，检查时也要使用这个域名。
+改过 Nginx 配置后执行 `sudo nginx -t && sudo systemctl reload nginx`。在浏览器用上课时的域名或 IP 打开 `/beanmotion-vision/`。如果通过域名区分站点，检查时也要使用这个域名。
 
 后续拉取并发布试讲版更新：
 
 ```bash
-cd "$HOME/BeanMotion-Principles" && git pull --ff-only && bash deploy/publish.sh /var/www/html/beanmotion-principles
+cd "$HOME/BeanMotion-Vision" && git pull --ff-only && bash deploy/publish.sh /var/www/html/beanmotion-vision
 ```
 
 ## 演示工具

@@ -4,16 +4,17 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f7f4ec">
-  <title>BeanMotion 体感技术原理 · 互动课堂</title>
+  <title>BeanMotion 计算机视觉 · 互动课堂</title>
   <link rel="icon" href="assets/welcome.webp">
   <link rel="stylesheet" href="classroom.css">
   <script defer src="assets/game-kernels.js"></script>
-  <script defer src="assets/source-excerpts.js"></script>
   <link rel="stylesheet" href="labs.css">
   <link rel="stylesheet" href="features.css">
   <script defer src="assets/club-rules.js"></script>
   <script defer src="present.js"></script>
   <script defer src="club-map.js"></script>
+  <script defer src="assets/vision/kernels.js"></script>
+  <script defer src="assets/vision/excerpts.js"></script>
   <script defer src="brief.js"></script>
   <link rel="stylesheet" href="brief.css">
 </head>
@@ -21,7 +22,7 @@
 <div id="viewport"><div id="deck">
   <header class="mast">
     <div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C5 2.5 3 6 3 12c0 5 4 9 9 9s9-4 9-9c0-6-3-9.5-9-9.5Z" fill="white"/><g fill="#18243c"><circle cx="9" cy="11" r="1.2"/><circle cx="15" cy="11" r="1.2"/></g><path d="M9 15Q12 18 15 15" stroke="#18243c" stroke-width="1.5" fill="none"/></svg></span><span>Bean<i>Motion</i></span></div>
-    <span class="edition">体感技术原理</span>
+    <span class="edition">计算机视觉</span>
     <nav class="tools" aria-label="演示工具">
       <button data-action="code" title="查看本页源码 (C)" aria-label="查看本页源码 (C)" hidden><span class="code-bracket" aria-hidden="true">&lt;/&gt;</span><b>源码</b></button>
       <button data-action="map" title="页面目录 (M)" aria-label="页面目录 (M)"><i data-icon="map"></i><b>页面目录</b></button>
@@ -35,10 +36,10 @@
   <main id="pages">
     <section class="slide cover" data-name="开场海报">
       <div class="hero-copy">
-        <div class="kicker"><span></span> ENGINE LAB <em>/</em> 体感技术原理</div>
+        <div class="kicker"><span></span> ENGINE LAB <em>/</em> 计算机视觉</div>
         <h1 class="cover-type"><span>MOTION</span><span>ENGINE<span class="period">.</span></span></h1>
-        <h2>摄像头怎样读懂一次挥手？</h2>
-        <p>跟着一颗豆，看游戏怎样找到手、判命中、给反馈。</p>
+        <h2>摄像头怎样读懂身体？</h2>
+        <p>从一帧里的关键点，到一段动作和一次眨眼。</p>
         <div class="cover-action"><button class="primary" data-go="1"><i data-icon="play"></i> 开始展示</button><small>或按 <kbd>→</kbd> 翻页</small></div>
       </div>
       <div class="cover-art" aria-label="原版挥球角色运动海报">
@@ -58,52 +59,56 @@
         <div class="club-stations" role="group" aria-label="选择功能，在本页查看介绍"><button class="station" data-feature="0" aria-controls="feature-detail" aria-pressed="true" style="left:8%;top:141px"><span class="station-pin">01</span><b>体感挑战</b><small>挥球 · 顺序 · 闪避</small></button><button class="station" data-feature="1" aria-controls="feature-detail" aria-pressed="false" style="left:23%;top:57px"><span class="station-pin">02</span><b>对战擂台</b><small>双人联机 · 3D 对手</small></button><button class="station" data-feature="2" aria-controls="feature-detail" aria-pressed="false" style="left:40%;top:158px"><span class="station-pin">03</span><b>小贝陪玩</b><small>Live2D 数字人</small></button><button class="station" data-feature="3" aria-controls="feature-detail" aria-pressed="false" style="left:57%;top:56px"><span class="station-pin">04</span><b>比赛回放</b><small>录像 · 十秒高光</small></button><button class="station" data-feature="4" aria-controls="feature-detail" aria-pressed="false" style="left:74%;top:158px"><span class="station-pin">05</span><b>成长奖励</b><small>经验 · 能量豆 · 卡钻</small></button><button class="station" data-feature="5" aria-controls="feature-detail" aria-pressed="false" style="left:90%;top:59px"><span class="station-pin">06</span><b>热量换算</b><small>运动消耗 · 食物份量</small></button></div></div>
       <div id="feature-detail" class="feature-detail" aria-live="polite"><img id="feature-art" src="assets/swing-run.webp" alt=""><div><h3 id="feature-title"></h3><p id="feature-copy"></p></div><small>点选功能<br>原地查看</small></div>
     </section>
-    <section class="slide brief-vision" data-name="找到双手" hidden>
-      <div class="vision-words"><div class="kicker"><span></span> MOTION INPUT <em>/</em> 找到双手</div>
-        <h2>游戏怎么知道<br><mark>手在哪里？</mark></h2>
-        <p>摄像头拍下人，程序标出双掌。<br>挥球时，运动豆跟着合拢双手的中点移动。</p>
-        <label class="hand-slider" for="hand-travel">左右挥手<input id="hand-travel" type="range" min="0" max="100" value="38" aria-label="移动示意骨架的双手"><span aria-hidden="true">↔</span></label>
+    <section class="slide cv cv-palm" data-name="从关键点到掌心" hidden>
+      <div class="cv-intro"><div class="kicker"><span></span> POSE LANDMARKS <em>/</em> 姿态关键点</div>
+        <h2>掌心这个点，<br><mark>是怎么算的？</mark></h2>
+        <p>模型先找到人体，再估计 33 个关键点。挥球取每只手的手腕、食指和小指来估算掌心。</p>
+        <div class="experiment-options" role="group" aria-label="指尖可见性"><button data-fingers="clear" aria-pressed="true">指尖清楚</button><button data-fingers="covered" aria-pressed="false">遮住指尖</button></div>
+        <p class="observation" id="palm-reading" aria-live="polite"></p>
       </div>
-      <figure class="vision-display"><figcaption><span><i class="lamp"></i> 姿态追踪</span><b>骨架示意</b></figcaption>
-        <svg viewBox="0 0 600 390" role="img" aria-label="双掌和运动豆一起经过身体前方">
-          <defs><pattern id="brief-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" stroke="#405471" fill="none"/></pattern></defs>
-          <rect width="600" height="390" fill="url(#brief-grid)"/>
-          <ellipse cx="295" cy="353" rx="98" ry="12" fill="#101a2a"/>
-          <g stroke="#7dacca" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M239 136 254 240 331 240 348 136Z" fill="#314761"/><path d="M254 240 247 295 221 348M331 240 342 297 368 348M294 137 294 111"/>
-            <circle cx="294" cy="83" r="32" fill="#344966"/><path id="arms"/>
+      <figure class="drawing palm-drawing">
+        <figcaption><b>人体 → 手部放大</b><span>关键点示意</span></figcaption>
+        <svg id="palm-figure" viewBox="0 0 660 354" role="img" aria-label="人体三十三个点，放大手腕和两个指尖，观察掌心的估计位置">
+          <rect width="660" height="354" fill="url(#cv-grid)"/>
+          <defs><pattern id="cv-grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#41566b" stroke-width=".75"/></pattern></defs>
+          <g id="body-map"></g><path d="M160 118L220 62H252M160 134L213 262H243" class="leader" opacity=".55"/>
+          <g id="hand-diagram">
+            <path d="M322 345 324 292Q314 267 297 244L248 197Q237 186 244 179Q250 172 261 180L301 207 304 187 289 96Q286 82 297 79Q309 76 312 91L329 157 326 47Q325 32 337 30Q350 29 351 44L361 151 372 61Q374 46 386 48Q398 50 396 63L389 159 427 120Q435 108 444 115Q454 122 446 134L424 179Q429 228 398 273L392 345Z" fill="#536b85" stroke="#d5e1e7" stroke-width="3"/>
+            <path d="M310 210q28-17 65-6m-45 25q36 6 66-13" fill="none" stroke="#8399af" stroke-width="2"/>
+            <g id="finger-measures"></g><g id="palm-mark"></g>
           </g>
-          <g fill="#f7f4ec"><circle cx="239" cy="136" r="6"/><circle cx="348" cy="136" r="6"/><circle cx="254" cy="240" r="6"/><circle cx="331" cy="240" r="6"/></g>
-          <g id="grip"><circle cx="-19" r="7" fill="#79dfe2"/><circle cx="19" r="7" fill="#79dfe2"/>
-            <image href="assets/swing-run.webp" x="-29" y="-29" width="58" height="58"/>
-            <path d="M20 -14l32 -28h64" fill="none" stroke="#ffcf31" stroke-width="2"/><text x="57" y="-49" fill="#ffdf61" font-size="21" font-weight="700">双手中点</text>
-          </g>
-        </svg>
+        </svg><div class="figure-legend"><span><i class="cv-dot cyan"></i>模型给的点</span><span><i class="cv-dot yellow"></i>程序算出的掌心</span></div>
       </figure>
     </section>
-    <section class="slide brief-sweep" data-name="判断命中" hidden>
-      <div class="page-heading"><div class="kicker"><span></span> HIT TEST <em>/</em> 判断命中</div>
-      <h2>上一帧在左，下一帧在右。<br>中间的豆，<mark>吃得到吗？</mark></h2></div>
-      <figure class="frame-strip"><svg viewBox="0 0 1200 190" role="img" aria-label="双手中点两次采样之间经过一颗普通豆">
-        <path d="M140 101H1060" stroke="#a2abad" stroke-width="3" stroke-dasharray="7 10"/>
-        <path id="sweep-path" d="M140 101H1060" pathLength="1" stroke="#138b8e" stroke-width="11" stroke-linecap="round" stroke-dasharray="1" stroke-dashoffset="1"/>
-        <g fill="none" stroke="#687784" stroke-width="3" stroke-dasharray="5 6"><circle cx="140" cy="101" r="29"/><circle cx="1060" cy="101" r="29"/></g>
-        <g fill="#18243c" font-size="24" font-weight="750" text-anchor="middle"><text x="140" y="43">上一帧</text><text x="1060" y="43">下一帧</text></g>
-        <g id="target-bean"><ellipse cx="600" cy="101" rx="23" ry="20" fill="#ffcf31" stroke="#18243c" stroke-width="4" transform="rotate(-25 600 101)"/><path d="M590 96q4-6 11-6" stroke="white" stroke-width="4" fill="none" stroke-linecap="round"/></g>
-        <text x="600" y="163" text-anchor="middle" fill="#18243c" font-size="22" font-weight="750">普通豆</text>
-        <image id="sweep-bean" href="assets/swing-run.webp" x="-37" y="-43" width="74" height="74"/>
-        <text id="hit-pop" x="648" y="69" fill="#ab2456" font-size="38" font-weight="900" visibility="hidden">+1</text>
-      </svg></figure>
-      <div class="demo-line"><button class="primary" id="sweep-once"><i data-icon="play"></i><span>慢放这次挥手</span></button><p id="sweep-answer" aria-live="polite">猜一猜。两张画面里，手都没碰到豆。</p></div>
+    <section class="slide cv cv-filter" data-name="让轨迹稳又跟手" hidden>
+      <div class="cv-heading"><div class="kicker"><span></span> MOTION TRACE <em>/</em> 轨迹滤波</div><h2>手停稳了，识别点怎么<mark>还在抖？</mark></h2></div>
+      <div class="filter-layout"><figure class="drawing signal-drawing"><figcaption><b>双掌中点的横坐标</b><span>同一段教学采样 · 30 帧/秒</span></figcaption>
+        <svg id="motion-chart" viewBox="0 0 740 232" role="img" aria-label="同一段动作的原始点与自适应滤波输出"></svg>
+        <div class="figure-legend"><span><i class="line-key raw"></i>原始位置</span><span><i class="line-key smooth"></i>滤波输出</span></div></figure>
+        <div class="filter-copy"><div class="experiment-options" aria-label="观察哪一段"><button data-trace="still" aria-pressed="true">手停稳</button><button data-trace="swing" aria-pressed="false">快速挥动</button></div>
+          <h3 id="trace-title"></h3><p id="trace-copy"></p><div class="trace-value" id="trace-value"></div>
+        </div></div>
+      <div class="cv-scrub"><label for="trace-scrub">逐帧看</label><input type="range" id="trace-scrub" min="4" max="24" value="14"><output id="trace-time" for="trace-scrub"></output></div>
     </section>
-    <section class="slide brief-event" data-name="给出反馈" hidden>
-      <div class="event-story"><div class="kicker"><span></span> GAME EVENT <em>/</em> 给出反馈</div>
-        <h2>小贝怎么知道<br><mark>你吃到了豆？</mark></h2>
-        <p>判定命中时，游戏记下一条消息。<br>小贝读它来欢呼，回放用它挑选高光。</p>
-        <div class="event-stub"><span class="stub-time">00:08</span><span>吃到普通豆</span><b id="stub-score"></b></div>
-        <button class="primary" id="event-once"><i data-icon="play"></i><span>把这条消息交给小贝</span></button>
+    <section class="slide cv cv-chest" data-name="从肩髋推算胸口" hidden>
+      <figure class="drawing chest-drawing"><figcaption><b>肩、髋与胸口</b><span>正面动作示意</span></figcaption>
+        <svg id="chest-figure" viewBox="0 0 570 375" role="img" aria-label="用肩中点、髋中点推算胸口，观察挥臂和下蹲的区别"></svg></figure>
+      <div class="cv-intro"><div class="kicker"><span></span> BODY GEOMETRY <em>/</em> 身体几何</div><h2>骨架里没有胸口点，<br><mark>怎么找胸口？</mark></h2>
+        <p>连接双肩的中点与双髋的中点。从肩往髋走这条线的三成，就是游戏估出的胸口。</p>
+        <div class="experiment-options" role="group" aria-label="切换身体动作"><button data-body="stand" aria-pressed="true">站好</button><button data-body="wave" aria-pressed="false">挥动手臂</button><button data-body="crouch" aria-pressed="false">蹲下来</button></div>
+        <p class="observation" id="chest-reading" aria-live="polite"></p></div>
+    </section>
+    <section class="slide cv cv-eyes" data-name="眨眼怎样驱动小贝" hidden>
+      <div class="cv-heading"><div class="kicker"><span></span> FACE TRACKING <em>/</em> 表情映射</div><h2>你眨左眼，<mark>小贝闭哪只眼？</mark></h2><p class="eyeline">面部模型分别估计两只眼的闭合程度。这里的左、右，按人物自己的身体来认。</p></div>
+      <div class="eye-lab">
+        <figure class="eye-input drawing"><figcaption><b>玩家 · 正面示意</b><span>闭眼程度</span></figcaption>
+          <svg viewBox="0 0 390 132" role="img" aria-label="正面看到的玩家左右眼"><g id="player-eyes"></g></svg>
+          <div class="eye-levels"><div><span>玩家左眼</span><meter id="eye-level-left" min="0" max="1"></meter><output id="eye-pct-left"></output></div><div><span>玩家右眼</span><meter id="eye-level-right" min="0" max="1"></meter><output id="eye-pct-right"></output></div></div>
+        </figure>
+        <div class="eye-wire"><span>表情信号</span><b aria-hidden="true">→</b><label class="mirror-mode"><input type="checkbox" id="blink-mirror" checked> 镜像跟随</label></div>
+        <figure class="eye-output drawing"><figcaption><b>小贝 · 原模型定格</b><span>Live2D</span></figcaption><img id="wink-mao" src="assets/vision/mao-right.webp" alt="小贝眨右眼"></figure>
       </div>
-      <figure class="pet-poster brief-pet"><div class="mao-word" aria-hidden="true">MAO</div><img id="brief-mao" src="assets/performers/mao.webp" alt="Live2D 角色小贝"><b id="brief-balloon" aria-live="polite">等待消息…</b><small>原游戏 Live2D 小贝 · 虹色真央（Mao）</small></figure>
+      <div class="eyes-controls"><div class="experiment-options" role="group" aria-label="玩家的动作"><button data-blink="open" aria-pressed="false">双眼睁开</button><button data-blink="left" aria-pressed="true">玩家眨左眼</button><button data-blink="right" aria-pressed="false">玩家眨右眼</button></div><p id="blink-reading" aria-live="polite"></p></div>
     </section>
     <section class="slide finale" data-name="实机接力" hidden>
       <div class="finish-copy"><div class="kicker"><span></span> LIVE DEMO <em>/</em> 实机接力</div><div class="finish-type">YOUR<br><span>MOVE!</span></div><h2>轮到身体上场了。</h2><p>合拢双手扫过豆阵，听小贝为你欢呼。<br>完整打完一局，再看奖励账本和食物换算。</p>
@@ -112,7 +117,7 @@
       <div class="finish-art"><div class="finish-ring"></div><span class="finish-check"></span><img class="finish-blue" src="assets/dodge-run.webp" alt=""><img class="finish-pink" src="assets/sequence-run.webp" alt=""><img class="finish-yellow" src="assets/swing-run.webp" alt="三位原版运动豆在终点会合"><span class="finish-stamp">FINISH</span></div>
     </section>
   </main>
-  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>06</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
+  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>07</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
   <div class="wipe" aria-hidden="true"></div><div id="particles" aria-hidden="true"></div>
   <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><div><span class="micro" id="panel-tag"></span><h2 id="panel-title"></h2></div><button data-action="close" title="关闭 (Esc)" aria-label="关闭"><i data-icon="close"></i></button></div><div id="panel-body"></div></dialog>
   <div id="announce" class="sr" role="status"></div>
