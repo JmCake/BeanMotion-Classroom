@@ -28,5 +28,5 @@ const notes = [
   ["Sports RAYNOS-chan 是 VRM 三维角色。原项目把 CMU 动捕映射到人体骨骼，使用逆向运动学调整肢体。每次更新后将世界坐标中的手掌和胸口投影到相机平面，再构造与玩家相同结构的 TrackingFrame，送进同一玩法更新函数。三个实机定格及标记均来自项目动作测试页。", "在“挥击”和“下蹲”之间切换。先让学生看手掌的距离，再看胸口的高度。关闭控制点可以单看角色，按 C 看三维向二维投影的公式。", ["src/sports/MotionLab.tsx", "src/sports/mocap.ts", "src/sports/SportsActor.ts#L335", "src/engine/computerRival.ts#L97"], "约 55 秒"],
   ["小贝使用虹色真央 Mao 的 Live2D 模型。场边观战时，比赛事件先映射为带优先级的欢呼；普通吃豆会合并，高优先级事件可以触发新的庆祝。动作由原代码随时间设置左右手臂、身体转角、眼睛和嘴型。镜像跟随把人体与面部追踪映射到模型参数。大厅里还可以对话，听 Stella 的玩法提示和鼓励。", "点三种事件，对照事件名、气泡和手臂。点“试听小贝原声”播放本地收录的啦啦队台词；这段试听独立于三个事件。", ["src/mirror/companionReactions.ts#L15", "src/mirror/companionReactions.ts#L59", "src/mirror/motion.ts#L11", "src/mirror/avatar.ts#L91", "src/mirror/voiceLines.json"], "约 50 秒"],
   ['回到开场问题：中点重合只是空间条件，是否合拢决定能否进入计分分支。实机先复现这一点，再任选一个验证：顺序模式故意先碰 2，或在闪避模式下蹲并盯住加分出现的时刻。',
-    '打开实机。先请观众盯住手掌与小贝的反应，再完成一场摄像头对局，回到成绩单核对经验、能量豆和食物份量。',['src/modes/swing/swingMode.ts#L209','src/modes/sequence/sequenceMode.ts','src/modes/dodge/dodgeMode.ts#L366'],'移交实机']
+    '如需同学扫码，点“扫码进入”展示海报，按 Esc 收起。点“打开实机演示”后，先请观众盯住手掌与小贝的反应，再完成一场摄像头对局，回到成绩单核对经验、能量豆和食物份量。',['src/modes/swing/swingMode.ts#L209','src/modes/sequence/sequenceMode.ts','src/modes/dodge/dodgeMode.ts#L366'],'移交实机']
 ];

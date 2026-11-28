@@ -274,9 +274,20 @@ function notesMarkup(){
 }
 function showPanel(kind){
   panelKind=kind;panelOpener=document.activeElement;
-  $('#panel-tag').textContent=kind==='map'?'COURSE MAP':'PRESENTER NOTES';
-  $('#panel-title').textContent=kind==='map'?'页面目录':slides[page].dataset.name+' · '+notes[page][3];
-  $('#panel-body').innerHTML=kind==='map'?'<div class="jump-grid">'+slides.map((s,i)=>'<button data-go="'+i+'" '+(i===page?'aria-current="page"':'')+'><b>'+String(i+1).padStart(2,'0')+'</b>'+s.dataset.name+'</button>').join('')+'</div><p class="keyline">← → 翻页　·　M 目录　·　C 源码　·　N 讲稿　·　T 计时　·　S 音效　·　F 全屏　·　Esc 关闭</p>':notesMarkup()+'<div class="panel-actions"><button data-action="pop">打开独立演讲窗 ↗</button><small>可移到讲者屏幕，投影继续显示课件。</small></div>';
+  const tag = $('#panel-tag'), title = $('#panel-title'), body = $('#panel-body');
+  if (kind === 'qr') {
+    tag.textContent = '';
+    title.textContent = '扫码进入实机';
+    body.innerHTML = '<img class="scan-poster" src="assets/beanmotion-qr.png" width="1254" height="1254" alt="扫码进入 BeanMotion 实机游戏">';
+  } else if (kind === 'map') {
+    tag.textContent = 'COURSE MAP';
+    title.textContent = '页面目录';
+    body.innerHTML = '<div class="jump-grid">'+slides.map((s,i)=>'<button data-go="'+i+'" '+(i===page?'aria-current="page"':'')+'><b>'+String(i+1).padStart(2,'0')+'</b>'+s.dataset.name+'</button>').join('')+'</div><p class="keyline">← → 翻页　·　M 目录　·　C 源码　·　N 讲稿　·　T 计时　·　S 音效　·　F 全屏　·　Esc 关闭</p>';
+  } else {
+    tag.textContent = 'PRESENTER NOTES';
+    title.textContent = slides[page].dataset.name+' · '+notes[page][3];
+    body.innerHTML = notesMarkup()+'<div class="panel-actions"><button data-action="pop">打开独立演讲窗 ↗</button><small>可移到讲者屏幕，投影继续显示课件。</small></div>';
+  }
   if(!panel.open)panel.showModal();$('.dialog-head button').focus();cancelAnimationFrame(poseRAF);
 }
 function closePanel(){if(panel.open)panel.close();}
@@ -314,7 +325,7 @@ function setSound(on){
 }
 document.addEventListener('fullscreenchange',()=>{const b=$('[data-action="full"]');b.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));b.title=b.ariaLabel=document.fullscreenElement?'退出全屏 (F)':'全屏 (F)';fit();});
 const actions={
-  map:()=>showPanel('map'),notes:()=>showPanel('notes'),close:closePanel,pop:popNotes,timer:toggleTimer,full:fullscreen,
+  qr:()=>showPanel('qr'),map:()=>showPanel('map'),notes:()=>showPanel('notes'),close:closePanel,pop:popNotes,timer:toggleTimer,full:fullscreen,
   sound:()=>{setSound(!sound);chime(true);},
   'pose-play':()=>{posePlaying=!posePlaying;poseLabel();startPose();},replay:replaySweep,best:findBest
 };
