@@ -1,6 +1,22 @@
 const deckExcerpts = {
   "2": [
     {
+      "name": "屏幕上的动作要领",
+      "file": "src/pages/IntroModal.tsx",
+      "start": 23,
+      "code": "  swing: [\n    ['双手合拢，控制吃豆人移动。', '扫过豆阵获得分数，注意连贯动作。'],\n    ['向左右或上下挥动，角色跟随双手中点。', '双手分开时请重新合拢。'],\n    ['红色双樱桃额外 +10 分，清空豆阵 +5 分。', '5 连击触发 Nice!，10 连击触发 Perfect!']",
+      "explanation": "挥球的动作提示直接说明角色跟随双手中点。"
+    },
+    {
+      "name": "双掌的中点",
+      "file": "src/vision/swingStability.ts",
+      "start": 47,
+      "code": "    if (!left.valid || !right.valid || ![left.x,left.y,right.x,right.y,w,h,timestampMs].every(Number.isFinite) || w<=0 || h<=0) {\n      this.miss(); return;\n    }\n    const scale = Math.min(w,h);\n    const raw:Sample = { x:(left.x+right.x)/2/scale, y:(left.y+right.y)/2/scale, t:timestampMs };",
+      "explanation": "原始控制点分别取两掌横、纵坐标的平均值，再按舞台短边归一化。"
+    }
+  ],
+  "3": [
+    {
       "name": "手腕和指尖",
       "file": "src/vision/poseTracker.ts",
       "start": 237,
@@ -15,23 +31,23 @@ const deckExcerpts = {
       "explanation": "以手腕为参照，指尖可信程度决定修正量。手腕本身失效时返回无效位置。"
     }
   ],
-  "3": [
+  "4": [
     {
-      "name": "自适应滤波",
-      "file": "src/vision/oneEuroFilter.ts",
-      "start": 65,
-      "code": "\n    const dtSec = Math.max(tSec - this.lastTimestampSec, 1 / 240);\n    this.lastTimestampSec = tSec;\n\n    const dValue = this.xFilter.isInitialized() ? (value - this.xFilter.lastRaw()) / dtSec : 0;\n    const edValue = this.dxFilter.filter(dValue, this.alpha(this.dCutoff, dtSec));\n    const cutoff = this.minCutoff + this.beta * Math.abs(edValue);\n    return this.xFilter.filter(value, this.alpha(cutoff, dtSec));",
-      "explanation": "用相邻采样估计速度。速度大时提高截止频率，增加新采样的影响。"
+      "name": "屏幕上的玩法说明",
+      "file": "src/pages/IntroModal.tsx",
+      "start": 32,
+      "code": "  ],\n  dodge: [\n    ['用胸口的位置控制吃豆人。', '收集飞来的豆子和宝石。'],\n    ['看到红色预警后，侧移或下蹲躲开炮弹。', '保持身体在识别范围内。'],",
+      "explanation": "闪避的输入是玩家的胸口位置。"
     },
     {
-      "name": "挥球中点",
-      "file": "src/vision/swingStability.ts",
-      "start": 63,
-      "code": "      this.filter.reset(); this.recovering=false; this.candidate=undefined;\n    }\n    this.last=raw;\n    const filtered=this.filter.filter(raw.x,raw.y,timestampMs);\n    const x=filtered.x*scale,y=filtered.y*scale;\n    const distance=Math.hypot((left.x-right.x)/w,(left.y-right.y)/h);\n    // Small hysteresis inside the original .24 maximum: no points awarded\n    // to a truly separated pair just because the last pose was valid.\n    this.together=distance <= (this.together ? .24 : .232);",
-      "explanation": "两只手的中点经滤波后再换回舞台坐标。"
+      "name": "胸口驱动碰撞",
+      "file": "src/modes/dodge/dodgeMode.ts",
+      "start": 245,
+      "code": "\n    const chestValid = frame.chest.valid;\n    const currChest: Vec2 | null = chestValid ? { x: frame.chest.x, y: frame.chest.y } : null;\n    const prevChest: Vec2 | null = currChest ? this.prevChest ?? currChest : null;\n    const charR = this.getCharacterRadius();\n\n    if (currChest && prevChest) {",
+      "explanation": "游戏保存上一次和这一次的有效胸口位置。"
     }
   ],
-  "4": [
+  "5": [
     {
       "name": "肩中点到髋中点",
       "file": "src/vision/poseTracker.ts",
@@ -47,7 +63,23 @@ const deckExcerpts = {
       "explanation": "髋部暂时不可用时，项目使用肩宽估算胸口相对双肩的偏移。"
     }
   ],
-  "5": [
+  "6": [
+    {
+      "name": "大厅的镜像开关",
+      "file": "src/mirror/PagePet.tsx",
+      "start": 253,
+      "code": "        }} />\n      <label className=\"pet-mirror-option\"><input type=\"checkbox\" checked={mirrored} onChange={e => {\n        const value = e.currentTarget.checked;\n        mirrorRef.current = value; setMirrored(value); savePreference(mirrorKey, String(value));\n      }} />镜像跟随</label>",
+      "explanation": "切换镜像会更新动作跟随使用的选项。"
+    },
+    {
+      "name": "读取脸部表情",
+      "file": "src/mirror/capture.ts",
+      "start": 99,
+      "code": "            last = now;\n            const result = face.detectForVideo(video, now);\n            const mirrored = isMirrored();\n            const aspect = video.videoWidth / video.videoHeight;\n            const matrix = result.facialTransformationMatrixes[0]?.data;\n            const pending = calibration.collecting && calibration.observe(points, aspect, headAngles(matrix), now);\n            if (pending) {\n              report(pending.hint, pending.percent);\n            } else {\n              const body = bodyPose(calibration.level(points, aspect), aspect, mirrored, character());\n              const head = facePose(matrix, result.faceBlendshapes[0]?.categories, mirrored, calibration.head);",
+      "explanation": "同一次面部检测提供变换矩阵和表情分数，交由原映射函数处理。"
+    }
+  ],
+  "7": [
     {
       "name": "脸部检测输出",
       "file": "src/mirror/capture.ts",

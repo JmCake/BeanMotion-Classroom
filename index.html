@@ -39,7 +39,7 @@
         <div class="kicker"><span></span> ENGINE LAB <em>/</em> 计算机视觉</div>
         <h1 class="cover-type"><span>MOTION</span><span>ENGINE<span class="period">.</span></span></h1>
         <h2>摄像头怎样读懂身体？</h2>
-        <p>从一帧里的关键点，到一段动作和一次眨眼。</p>
+        <p>跟着挥球、闪避和小贝，看一帧画面怎样变成控制信号。</p>
         <div class="cover-action"><button class="primary" data-go="1"><i data-icon="play"></i> 开始展示</button><small>或按 <kbd>→</kbd> 翻页</small></div>
       </div>
       <div class="cover-art" aria-label="原版挥球角色运动海报">
@@ -59,11 +59,25 @@
         <div class="club-stations" role="group" aria-label="选择功能，在本页查看介绍"><button class="station" data-feature="0" aria-controls="feature-detail" aria-pressed="true" style="left:8%;top:141px"><span class="station-pin">01</span><b>体感挑战</b><small>挥球 · 顺序 · 闪避</small></button><button class="station" data-feature="1" aria-controls="feature-detail" aria-pressed="false" style="left:23%;top:57px"><span class="station-pin">02</span><b>对战擂台</b><small>双人联机 · 3D 对手</small></button><button class="station" data-feature="2" aria-controls="feature-detail" aria-pressed="false" style="left:40%;top:158px"><span class="station-pin">03</span><b>小贝陪玩</b><small>Live2D 数字人</small></button><button class="station" data-feature="3" aria-controls="feature-detail" aria-pressed="false" style="left:57%;top:56px"><span class="station-pin">04</span><b>比赛回放</b><small>录像 · 十秒高光</small></button><button class="station" data-feature="4" aria-controls="feature-detail" aria-pressed="false" style="left:74%;top:158px"><span class="station-pin">05</span><b>成长奖励</b><small>经验 · 能量豆 · 卡钻</small></button><button class="station" data-feature="5" aria-controls="feature-detail" aria-pressed="false" style="left:90%;top:59px"><span class="station-pin">06</span><b>热量换算</b><small>运动消耗 · 食物份量</small></button></div></div>
       <div id="feature-detail" class="feature-detail" aria-live="polite"><img id="feature-art" src="assets/swing-run.webp" alt=""><div><h3 id="feature-title"></h3><p id="feature-copy"></p></div><small>点选功能<br>原地查看</small></div>
     </section>
-    <section class="slide cv cv-palm" data-name="从关键点到掌心" hidden>
-      <div class="cv-intro"><div class="kicker"><span></span> POSE LANDMARKS <em>/</em> 姿态关键点</div>
+    <section class="slide module-scene scene-swing" data-name="挥球吃豆人 · 游戏现场" data-module="swing" hidden>
+      <div class="scene-copy">
+        <div class="kicker"><span></span>SWING <em>/</em> 挥球吃豆人</div>
+        <h2>角色跟着<br><mark>哪只手走？</mark></h2>
+        <p class="scene-lead">游戏说明写着“角色跟随双手中点”。所以第一个问题是，摄像头究竟把手掌认在哪里。</p>
+        <figure class="signal-strip"><svg viewBox="0 0 410 94" role="img" aria-label="左、右掌的中点给出角色目标位置"><line x1="55" y1="39" x2="355" y2="39" class="measure" id="pair-line"/><circle cx="55" cy="39" r="9"/><circle cx="355" cy="39" r="9" id="pair-right"/><image href="assets/swing-run.webp" x="181" y="13" width="48" height="48" id="pair-bean"/><text x="55" y="84">左掌 100</text><text x="205" y="84" id="pair-mid-label">中点 200</text><text x="355" y="84" id="pair-right-label">右掌 300</text></svg></figure>
+        <p class="scene-question pair-control"><label for="pair-slider">移动右掌</label><input id="pair-slider" type="range" min="240" max="300" step="2" value="300" aria-label="右掌横坐标"><output for="pair-slider" id="pair-equation">（100 + 300）÷ 2 = 200</output></p>
+      </div>
+      <figure class="game-frame">
+        <figcaption><b>体感挑战 / 挥球吃豆人</b><span>原游戏截屏</span></figcaption>
+        <div class="game-window"><img src="assets/modules/swing-intro.webp" alt="原游戏挥球吃豆人模式说明，右侧列出动作要领。"></div>
+        <div class="game-toolbar"><div class="view-options" role="group" aria-label="挥球吃豆人画面"><button data-view="intro" aria-pressed="true">模式说明</button><button data-view="rule" aria-pressed="false">原文特写</button><button data-view="arena" aria-pressed="false">比赛画面</button></div><span class="frame-note" aria-live="polite"></span></div>
+      </figure>
+    </section>
+    <section class="slide cv cv-palm" data-name="挥球 · 掌心估计" hidden>
+      <div class="cv-intro"><div class="kicker"><span></span> POSE LANDMARKS <em>/</em> 挥球吃豆人</div>
         <h2>掌心这个点，<br><mark>是怎么算的？</mark></h2>
-        <p>模型先找到人体，再估计 33 个关键点。挥球取每只手的手腕、食指和小指来估算掌心。</p>
-        <div class="experiment-options" role="group" aria-label="指尖可见性"><button data-fingers="clear" aria-pressed="true">指尖清楚</button><button data-fingers="covered" aria-pressed="false">遮住指尖</button></div>
+        <p>人体模型给出 33 个点。挥球以手腕为起点，分别朝食指和小指移一小段。哪个指尖越清楚，它对结果的影响就越大。</p>
+        <div class="experiment-options" role="group" aria-label="改变手部遮挡"><button data-fingers="clear" aria-pressed="true">全部清楚</button><button data-fingers="one" aria-pressed="false">挡住食指</button><button data-fingers="covered" aria-pressed="false">挡住两指</button><button data-fingers="wrist" aria-pressed="false">挡住手腕</button></div>
         <p class="observation" id="palm-reading" aria-live="polite"></p>
       </div>
       <figure class="drawing palm-drawing">
@@ -79,36 +93,57 @@
           </g>
         </svg><div class="figure-legend"><span><i class="cv-dot cyan"></i>模型给的点</span><span><i class="cv-dot yellow"></i>程序算出的掌心</span></div>
       </figure>
+    <button class="return-game" data-go="2" aria-label="回看挥球吃豆人的游戏画面"><img src="assets/modules/swing-arena.webp" alt=""><span>挥球吃豆人<small>↶ 回看游戏画面</small></span></button>
     </section>
-    <section class="slide cv cv-filter" data-name="让轨迹稳又跟手" hidden>
-      <div class="cv-heading"><div class="kicker"><span></span> MOTION TRACE <em>/</em> 轨迹滤波</div><h2>手停稳了，识别点怎么<mark>还在抖？</mark></h2></div>
-      <div class="filter-layout"><figure class="drawing signal-drawing"><figcaption><b>双掌中点的横坐标</b><span>同一段教学采样 · 30 帧/秒</span></figcaption>
-        <svg id="motion-chart" viewBox="0 0 740 232" role="img" aria-label="同一段动作的原始点与自适应滤波输出"></svg>
-        <div class="figure-legend"><span><i class="line-key raw"></i>原始位置</span><span><i class="line-key smooth"></i>滤波输出</span></div></figure>
-        <div class="filter-copy"><div class="experiment-options" aria-label="观察哪一段"><button data-trace="still" aria-pressed="true">手停稳</button><button data-trace="swing" aria-pressed="false">快速挥动</button></div>
-          <h3 id="trace-title"></h3><p id="trace-copy"></p><div class="trace-value" id="trace-value"></div>
-        </div></div>
-      <div class="cv-scrub"><label for="trace-scrub">逐帧看</label><input type="range" id="trace-scrub" min="4" max="24" value="14"><output id="trace-time" for="trace-scrub"></output></div>
+    <section class="slide module-scene scene-dodge" data-name="闪避吃豆人 · 游戏现场" data-module="dodge" hidden>
+      <div class="scene-copy">
+        <div class="kicker"><span></span>DODGE <em>/</em> 闪避吃豆人</div>
+        <h2>抬手和下蹲，<br><mark>角色跟谁动？</mark></h2>
+        <p class="scene-lead">这一关让胸口控制吃豆人。双手挥得再高，只要躯干留在原处，控制点就该留在原处。</p>
+        <figure class="signal-strip"><svg viewBox="0 0 410 94" role="img" aria-label="两肩与两髋决定躯干上的控制点"><path d="m72 19 80 0-9 49H81Z" class="bones"/><path d="M112 19v49" class="measure"/><circle cx="112" cy="34" r="6" class="chest-mark"/><path d="M125 34h118l18 8" class="measure"/><image href="assets/dodge-run.webp" x="263" y="1" width="74" height="74"/><text x="114" y="90">躯干</text><text x="302" y="90">角色位置</text></svg></figure>
+        <p class="scene-question">模型给了肩和髋。两者之间，取哪里当胸口？</p>
+      </div>
+      <figure class="game-frame">
+        <figcaption><b>体感挑战 / 闪避吃豆人</b><span>原游戏截屏</span></figcaption>
+        <div class="game-window"><img src="assets/modules/dodge-intro.webp" alt="原游戏闪避吃豆人说明，玩法中指出用胸口位置控制角色。"></div>
+        <div class="game-toolbar"><div class="view-options" role="group" aria-label="闪避吃豆人画面"><button data-view="intro" aria-pressed="true">玩法说明</button><button data-view="rule" aria-pressed="false">原文特写</button><button data-view="arena" aria-pressed="false">比赛画面</button></div><span class="frame-note" aria-live="polite"></span></div>
+      </figure>
     </section>
-    <section class="slide cv cv-chest" data-name="从肩髋推算胸口" hidden>
-      <figure class="drawing chest-drawing"><figcaption><b>肩、髋与胸口</b><span>正面动作示意</span></figcaption>
-        <svg id="chest-figure" viewBox="0 0 570 375" role="img" aria-label="用肩中点、髋中点推算胸口，观察挥臂和下蹲的区别"></svg></figure>
-      <div class="cv-intro"><div class="kicker"><span></span> BODY GEOMETRY <em>/</em> 身体几何</div><h2>骨架里没有胸口点，<br><mark>怎么找胸口？</mark></h2>
-        <p>连接双肩的中点与双髋的中点。从肩往髋走这条线的三成，就是游戏估出的胸口。</p>
+    <section class="slide cv cv-chest" data-name="闪避 · 胸口定位" hidden>
+      <figure class="drawing chest-drawing"><figcaption><b>肩、髋与胸口</b><span>教学骨架</span></figcaption>
+        <svg id="chest-figure" viewBox="0 0 570 375" role="img" aria-label="用肩中点、髋中点推算胸口，观察挥臂和下蹲的区别"></svg><figcaption class="math-reading" id="chest-math"></figcaption></figure>
+      <div class="cv-intro"><div class="kicker"><span></span> BODY GEOMETRY <em>/</em> 闪避吃豆人</div><h2>骨架里没有胸口点，<br><mark>怎么找胸口？</mark></h2>
+        <p>先取双肩的中点，再取双髋的中点。从肩沿这条线往下走三成，得到角色跟随的位置。</p>
         <div class="experiment-options" role="group" aria-label="切换身体动作"><button data-body="stand" aria-pressed="true">站好</button><button data-body="wave" aria-pressed="false">挥动手臂</button><button data-body="crouch" aria-pressed="false">蹲下来</button></div>
-        <p class="observation" id="chest-reading" aria-live="polite"></p></div>
+        <label class="crop-mode"><input type="checkbox" id="crop-hips"> 把髋部裁出画面</label><p class="observation" id="chest-reading" aria-live="polite"></p></div>
+    <button class="return-game" data-go="4" aria-label="回看闪避吃豆人的游戏画面"><img src="assets/modules/dodge-arena.webp" alt=""><span>闪避吃豆人<small>↶ 回看游戏画面</small></span></button>
     </section>
-    <section class="slide cv cv-eyes" data-name="眨眼怎样驱动小贝" hidden>
-      <div class="cv-heading"><div class="kicker"><span></span> FACE TRACKING <em>/</em> 表情映射</div><h2>你眨左眼，<mark>小贝闭哪只眼？</mark></h2><p class="eyeline">面部模型分别估计两只眼的闭合程度。这里的左、右，按人物自己的身体来认。</p></div>
+    <section class="slide module-scene scene-pet" data-name="小贝动作跟随 · 游戏现场" data-module="pet" hidden>
+      <div class="scene-copy">
+        <div class="kicker"><span></span>LIVE2D <em>/</em> 小贝动作跟随</div>
+        <h2>你眨一下眼，<br><mark>小贝怎么学？</mark></h2>
+        <p class="scene-lead">大厅右下角的小贝可以开启动作跟随。镜像开关决定玩家左眼的变化交给小贝哪只眼。</p>
+        <figure class="signal-strip"><svg viewBox="0 0 410 94" role="img" aria-label="脸部图像中估出的闭眼信号被换成角色眼睛的开度"><path d="M25 36q33-33 66 0-33 32-66 0Z" class="bones"/><circle cx="58" cy="36" r="9"/><path d="M113 37h35m-8-7 9 7-9 7M261 37h37m-8-7 9 7-9 7" class="measure"/><path d="M171 49v-9m12 9V29m12 20V20m12 29V15m12 34V10" class="bars"/><path d="M320 34q26 23 54 0" class="lid"/><text x="58" y="85">玩家的脸</text><text x="195" y="85">闭眼程度</text><text x="345" y="85">角色眼皮</text></svg></figure>
+        <p class="scene-question">半眨一下，小贝的眼皮也能停在中间吗？</p>
+      </div>
+      <figure class="game-frame">
+        <figcaption><b>大厅 / 小贝动作跟随</b><span>原游戏截屏</span></figcaption>
+        <div class="game-window"><img src="assets/modules/pet-lobby.webp" alt="原游戏大厅右下角的小贝及已展开的动作跟随面板。"></div>
+        <div class="game-toolbar"><div class="view-options" role="group" aria-label="小贝动作跟随画面"><button data-view="lobby" aria-pressed="true">大厅全景</button><button data-view="controls" aria-pressed="false">设置特写</button></div><span class="frame-note" aria-live="polite"></span></div>
+      </figure>
+    </section>
+    <section class="slide cv cv-eyes" data-name="小贝 · 眼皮映射" hidden>
+      <div class="cv-heading"><div class="kicker"><span></span> FACE TRACKING <em>/</em> 小贝动作跟随</div><h2>你眨左眼，<mark>小贝闭哪只眼？</mark></h2><p class="eyeline">脸部模型给每只眼一个闭合分数。程序放大这项变化，再把它换成角色眼皮的张开程度。左右以人物自身为准。</p></div>
       <div class="eye-lab">
         <figure class="eye-input drawing"><figcaption><b>玩家 · 正面示意</b><span>闭眼程度</span></figcaption>
           <svg viewBox="0 0 390 132" role="img" aria-label="正面看到的玩家左右眼"><g id="player-eyes"></g></svg>
           <div class="eye-levels"><div><span>玩家左眼</span><meter id="eye-level-left" min="0" max="1"></meter><output id="eye-pct-left"></output></div><div><span>玩家右眼</span><meter id="eye-level-right" min="0" max="1"></meter><output id="eye-pct-right"></output></div></div>
         </figure>
         <div class="eye-wire"><span>表情信号</span><b aria-hidden="true">→</b><label class="mirror-mode"><input type="checkbox" id="blink-mirror" checked> 镜像跟随</label></div>
-        <figure class="eye-output drawing"><figcaption><b>小贝 · 原模型定格</b><span>Live2D</span></figcaption><img id="wink-mao" src="assets/vision/mao-right.webp" alt="小贝眨右眼"></figure>
+        <figure class="eye-output drawing"><figcaption><b>小贝 · 原模型定格</b><span>张开程度 · <output id="model-open"></output></span></figcaption><img id="wink-mao" src="assets/vision/mao-right.webp" alt="小贝眨右眼"></figure>
       </div>
-      <div class="eyes-controls"><div class="experiment-options" role="group" aria-label="玩家的动作"><button data-blink="open" aria-pressed="false">双眼睁开</button><button data-blink="left" aria-pressed="true">玩家眨左眼</button><button data-blink="right" aria-pressed="false">玩家眨右眼</button></div><p id="blink-reading" aria-live="polite"></p></div>
+      <div class="eyes-controls"><div class="experiment-options" role="group" aria-label="玩家的动作"><button data-blink="open" aria-pressed="false">双眼睁开</button><button data-blink="part" aria-pressed="false">左眼半眨</button><button data-blink="left" aria-pressed="true">闭左眼</button><button data-blink="right" aria-pressed="false">闭右眼</button></div><p id="blink-reading" aria-live="polite"></p></div>
+    <button class="return-game" data-go="6" aria-label="回看小贝跟随设置的游戏画面"><img src="assets/modules/pet-controls.webp" alt=""><span>小贝跟随设置<small>↶ 回看游戏画面</small></span></button>
     </section>
     <section class="slide finale" data-name="实机接力" hidden>
       <div class="finish-copy"><div class="kicker"><span></span> LIVE DEMO <em>/</em> 实机接力</div><div class="finish-type">YOUR<br><span>MOVE!</span></div><h2>轮到身体上场了。</h2><p>合拢双手扫过豆阵，听小贝为你欢呼。<br>完整打完一局，再看奖励账本和食物换算。</p>
@@ -117,7 +152,7 @@
       <div class="finish-art"><div class="finish-ring"></div><span class="finish-check"></span><img class="finish-blue" src="assets/dodge-run.webp" alt=""><img class="finish-pink" src="assets/sequence-run.webp" alt=""><img class="finish-yellow" src="assets/swing-run.webp" alt="三位原版运动豆在终点会合"><span class="finish-stamp">FINISH</span></div>
     </section>
   </main>
-  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>07</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
+  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>09</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
   <div class="wipe" aria-hidden="true"></div><div id="particles" aria-hidden="true"></div>
   <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><div><span class="micro" id="panel-tag"></span><h2 id="panel-title"></h2></div><button data-action="close" title="关闭 (Esc)" aria-label="关闭"><i data-icon="close"></i></button></div><div id="panel-body"></div></dialog>
   <div id="announce" class="sr" role="status"></div>

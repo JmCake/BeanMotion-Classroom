@@ -1,19 +1,18 @@
-# BeanMotion · 计算机视觉课堂
+# BeanMotion · 看游戏，拆视觉
 
-打开 [七页课件](index.html)。建议讲解约 5 分钟，然后切入实机。整套课件、角色定格和投影实验支持离线播放。实机入口需要联网。
+打开[九页课堂](index.html)。建议用 6–7 分钟讲解，再到真实游戏验证。课堂主体可以断网使用，无需开启摄像头。
 
-| 页码 | 课堂问题 | 图上可以做什么 |
+| 页码 | 对应游戏页面 | 课堂里看什么 |
 | --- | --- | --- |
-| 1–2 | 运动馆里的哪些功能用到了视觉？ | 从开场海报进入原功能赛道，六个站点均可原地查看。 |
-| 3 | 模型给出人体关键点，掌心的位置从哪里来？ | 放大手腕、食指和小指，切换指尖遮挡，观察估算点移动。 |
-| 4 | 手停稳时为什么会抖，快速挥动时怎样跟手？ | 在同一段教学采样上查看静止和快挥，逐帧对照原始位置和滤波输出。 |
-| 5 | 只有肩和髋，游戏怎样估算胸口？ | 切换挥臂、下蹲，观察两中点连线上 30% 处的位置。 |
-| 6 | 玩家闭左眼，小贝闭哪只眼？ | 固定玩家动作，切换镜像，对照双眼信号与原角色模型的定格。 |
-| 7 | 实机接力 | 在冲线页打开真实游戏，或按需显示原二维码。 |
+| 1–2 | 开场与功能赛道 | 从体感挑战和小贝陪玩进入三个视觉问题。 |
+| 3–4 | 挥球吃豆人 | 从原游戏的“双手中点”追到单手的手腕、食指、小指。依次只遮食指、遮两指、遮手腕，看输出怎么变。 |
+| 5–6 | 闪避吃豆人 | 从蓝色角色追到肩、髋中点。比较挥臂和下蹲，再裁掉髋部，看项目怎样用肩宽继续估算胸口。 |
+| 7–8 | 大厅里的小贝动作跟随 | 看原设置及镜像开关。让一只眼半眨，观察玩家的闭合分数怎样变成小贝的眼皮开度，再切换镜像。 |
+| 9 | 冲线与实机接力 | 打开游戏或展开原二维码。 |
 
-图中的身体坐标、轨迹与眨眼信号均为教学样本。掌心估计、自适应滤波和左右眼映射调用项目原函数。胸口图使用项目的插值比例。小贝的三种眼部状态使用原角色模型渲染，分别对应双眼睁开、角色左眼闭合、角色右眼闭合。[人体模型说明](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) · [面部模型说明](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker)
+三个现场页使用项目快照随附的网页发行版截屏。比赛截屏取自原游戏的鼠标体验，技术页用预设输入展示摄像头模式的计算。掌心和眨眼调用从项目编译的原函数，胸口图实现源码的肩髋插值与归一化肩宽备用算法。小贝开眼、半眨、闭眼的画面均由项目使用的原 Live2D 模型渲染。[原项目快照](https://github.com/xxx-hhhhhh/BeanMotion/tree/2f22d979d818c611c173b9a603e52278de2b8945)
 
-[七页画面预览](output/playwright/vision-overview.jpg) · [详细备课实验](lab.html) · [上一版六页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/preview/principles) · [最初的正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main)
+[九页预览](output/playwright/modules-overview.jpg) · [上一版七页计算机视觉课](https://github.com/JmCake/BeanMotion-Classroom/tree/preview/computer-vision) · [六页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/preview/principles) · [最初正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main) · [详细备课实验](lab.html)
 
 ## 从 GitHub 发布试讲版
 
@@ -21,27 +20,27 @@
 
 ```bash
 git clone -c core.sshCommand="ssh -i $HOME/.ssh/beanmotion_github -o IdentitiesOnly=yes" \
-  --branch preview/computer-vision git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Vision"
-cd "$HOME/BeanMotion-Vision"
-bash deploy/publish.sh /var/www/html/beanmotion-vision
+  --branch preview/vision-modules git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Vision-Modules"
+cd "$HOME/BeanMotion-Vision-Modules"
+bash deploy/publish.sh /var/www/html/beanmotion-vision-modules
 ```
 
-默认 Nginx 静态站点可直接访问 `/beanmotion-vision/`。如果该站点把 `/` 代理给 Express，在**实际接收课堂域名或 IP 的现有 `server` 块**中加入下面这一段，使 Nginx 直接提供这个子目录。
+默认 Nginx 静态站点可直接访问 `/beanmotion-vision-modules/`。如果该站点把 `/` 代理给 Express，在**实际接收课堂域名或 IP 的现有 `server` 块**中加入下面这一段，使 Nginx 直接提供这个子目录。
 
 ```nginx
-location ^~ /beanmotion-vision/ {
+location ^~ /beanmotion-vision-modules/ {
     root /var/www/html;
     index index.html;
     try_files $uri $uri/ =404;
 }
 ```
 
-改过 Nginx 配置后执行 `sudo nginx -t && sudo systemctl reload nginx`。在浏览器用上课时的域名或 IP 打开 `/beanmotion-vision/`。如果通过域名区分站点，检查时也要使用这个域名。
+改过 Nginx 配置后执行 `sudo nginx -t && sudo systemctl reload nginx`。在浏览器用上课时的域名或 IP 打开 `/beanmotion-vision-modules/`。如果通过域名区分站点，检查时也要使用这个域名。
 
 后续拉取并发布试讲版更新：
 
 ```bash
-cd "$HOME/BeanMotion-Vision" && git pull --ff-only && bash deploy/publish.sh /var/www/html/beanmotion-vision
+cd "$HOME/BeanMotion-Vision-Modules" && git pull --ff-only && bash deploy/publish.sh /var/www/html/beanmotion-vision-modules
 ```
 
 ## 演示工具
