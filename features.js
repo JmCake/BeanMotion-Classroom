@@ -1,24 +1,4 @@
 'use strict';
-// Portion sizes and energy densities match src/components/FoodEnergy.tsx.
-const foodEquivalents = [
-  ['ice-cream',5,207], ['strawberry',12,32], ['banana',10,89]
-];
-function showEnergy() {
-  const seconds = Number($('#energy-time').value);
-  const weight = Number($('#energy-weight').value);
-  const kcal = ClubRules.estimateCaloriesKcal($('#energy-mode').value, seconds, weight);
-  $('#sec-value').textContent = seconds + ' 秒';
-  $('#kg-value').textContent = weight + ' kg';
-  $('#kcal-value').textContent = kcal;
-  const intensity = ClubRules.MODE_METADATA[$('#energy-mode').value].metValue;
-  $('#energy-formula').textContent = intensity+' × '+weight+' × ('+seconds+' / 3600) ≈ '+kcal+' kcal';
-  for (const [id, grams, density] of foodEquivalents) {
-    $('#portion-'+id).textContent = Number((kcal*100/(grams*density)).toFixed(1));
-  }
-}
-for (const control of $$('.energy-settings input,.energy-settings select')) control.addEventListener('input', showEnergy);
-showEnergy();
-
 const duelSteps = [
   ['六位房间码', '同一个房间，同一套规则', '房主选定玩法、输入方式、难度和时长。另一台电脑输入房间码，服务器把两位玩家放入同一房间。'],
   ['seed / startAt', '两边准备好，再统一起跑', '双方准备，体感局还要各自完成校准。服务器分发本局随机种子和开始时间，两边在本机生成目标。'],
