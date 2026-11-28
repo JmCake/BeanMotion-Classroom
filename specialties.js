@@ -1,24 +1,5 @@
 'use strict';
 
-function showEyeMode(mode) {
-  const following = mode === 'follow';
-  $('#follow-panel').hidden = !following;
-  $('#idle-panel').hidden = following;
-}
-choices('eye-mode', showEyeMode);
-
-function showLook(sample) {
-  const progress = sample === 'a' ? .30 : .70;
-  // At these two instants both fade envelopes in idleGesturePose equal one.
-  const wave = Math.sin(progress * 2 * Math.PI);
-  const sign = wave > 0 ? '+' : '−';
-  $('#idle-mao').src = 'assets/vision/mao-look-' + sample + '.webp';
-  $('#look-reading').textContent = '动作进度 ' + Math.round(progress * 100) + '%　·　眼球横向 ' +
-    sign + Math.abs(wave * .65).toFixed(2) + '　·　转头 ' + sign + Math.abs(wave * 13).toFixed(1) + '°';
-}
-choices('look', showLook);
-showLook('a');
-
 // Positions are samples taken from the original MotionLab's normalized projection.
 const actorSamples = {
   idle: [[56.0877,40.9114],[43.6514,41.6308],[49.9752,26.323]],
@@ -81,50 +62,11 @@ function showSolo(step) {
   $('#solo-title').textContent = choosing ? '下一颗，挑最近的。' : hitting ? '双掌伸到了，才计分。' : '把立体的手，落到平面上。';
   $('#solo-description').textContent = choosing ? '挥球对手计算自己到每颗未吃豆的距离。图中的 A 离它最近，成为下一次挥击的目标。'
     : hitting ? '把这一帧的双掌位置送进挥球引擎。双手靠拢，中点进入普通豆的命中范围，这一分记在电脑对手名下。'
-    : '索尼角色朝目标挥动。虚拟相机将模型的两只手掌和胸口投影到赛场，青点就是这一帧算出的坐标。';
+    : '游戏让索尼角色的骨架朝目标挥动。虚拟相机把立体模型的双掌和胸口投到平面赛场，青点就是这一帧的结果。';
   $('#solo-reading').textContent = choosing ? '决策起点 → 比较三段距离 → 选 A' : hitting ? '原挥球引擎判定　+' + evaluateSwing() + ' 分' : '3D 模型骨骼 → 相机投影 → 2D 赛场坐标';
 }
 choices('solo',showSolo);
 showSolo('aim');
-
-const roomMessages = {
-  join:  ['482 619','已创建房间','输入同一码加入','六位房间码把同伴带进指定的空席。房主选择本局的玩法、难度和时长。'],
-  ready: ['双方校准','已准备 · 已校准','已准备 · 校准中','双方准备后，服务器生成本局的随机种子。体感局等两边都完成校准，再发开赛时刻。'],
-  start: ['同一种子 · 同一时刻','同一套初始豆阵','同一套初始豆阵','把相同种子和规则交给两台电脑，它们各自生成相同的开局，再按服务器给的时刻起跑。'],
-  score: ['比分广播','本地得分　3','本地得分　1','每台电脑识别自己的动作并在本机判分。服务器接收两边的成绩，再把最新比分发给双方。']
-};
-function drawRoomBoard(board,stage,side) {
-  board.replaceChildren();
-  if (stage === 'join' || stage === 'ready') {
-    svgElement('image',{href:side==='host'?'assets/swing-run.webp':'assets/sequence-run.webp',x:115,y:22,width:130,height:136},board);
-    return;
-  }
-  const {mode} = startMode(rules.SwingMode,1280,720,482619);
-  const beans = mode.getActiveBeans();
-  const consumed = stage==='score' ? (side==='host'?3:1) : 0;
-  // Enlarge the opening formation equally on both boards.
-  const xs = beans.map(bean=>bean.x), ys = beans.map(bean=>bean.y);
-  const left = Math.min(...xs), right = Math.max(...xs);
-  const top = Math.min(...ys), bottom = Math.max(...ys);
-  const scale = Math.min(230 / Math.max(1,right-left),110 / Math.max(1,bottom-top));
-  labelSvg(board,12,23,'豆阵局部',{fill:'#526074','font-size':15});
-  beans.forEach((bean,i)=>{
-    const center = [180+(bean.x-(left+right)/2)*scale,99+(bean.y-(top+bottom)/2)*scale];
-    dotSvg(board,center,6.8,i<consumed?'none':cvColors.yellow,{stroke:cvColors.ink,'stroke-width':1.8,opacity: i < consumed ? .28 : 1});
-  });
-  mode.dispose();
-}
-function showRoom(stage) {
-  const [packet,host,guest,reading] = roomMessages[stage];
-  $('#room-packet').textContent=packet;
-  $('#host-state').textContent=host;
-  $('#guest-state').textContent=guest;
-  $('#room-reading').textContent=reading;
-  drawRoomBoard($('#host-board'),stage,'host');
-  drawRoomBoard($('#guest-board'),stage,'guest');
-}
-choices('room',showRoom);
-showRoom('join');
 
 // Fill a reserved frame only after the presenter supplies an image.
 function mountClassroomShot(slot) {

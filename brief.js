@@ -2,7 +2,7 @@
 
 const notes = [
   [
-    "先用摄像头的掌心、胸口和眼睛解释人怎样控制游戏，再看索尼角色怎样独立打球、两台电脑怎样同局、运动怎样变成食物份量。",
+    "先跟着一次抬手看摄像头如何给出身体的点，再看挥球和闪避各取哪些点。后面用小贝和索尼对手看角色怎样动，用一句语音和一份赛后食物收束项目特色。",
     "直接翻页进入运动馆赛道。",
     [
       "src/vision/poseTracker.ts",
@@ -12,11 +12,21 @@ const notes = [
   ],
   [
     "六个站点可以原地查看。今天从体感挑战、小贝和对战擂台讲起，最后把一次运动记录带回赛后厨房。",
-    "点感兴趣的站点，再用右箭头进入掌心实验。",
+    "先点体感挑战，回到第一站，再用右箭头进入摄像头画面。",
     [
       "src/pages/LobbyPage.tsx"
     ],
     "约 20 秒"
+  ],
+  [
+    "这幅画和坐标是同一份教学样本。项目使用 MediaPipe Pose Landmarker 的视频模式，一次跟踪一个人。模型先定位人体区域，再在区域内估计关键点；视频跟踪可以沿用已定位的人体。源码收到新摄像头画面才推理，并取第一组姿态点。每点有固定部位、坐标和置信信息。左腕编号 15 与右腕 16 均按玩家自身命名。图中教学相机与赛场宽高比相同，横坐标等于归一化位置乘赛场宽。打开镜像，横向位置换成一减原值，纵向位置保持，点仍然贴手。",
+    "依次点“标出 33 点”“取手腕”，请同学先猜镜像以后哪一个坐标会改变，再勾开关。",
+    [
+      "src/vision/poseTracker.ts#L97",
+      "src/vision/poseTracker.ts#L200",
+      "src/vision/coordMapper.ts#L47"
+    ],
+    "约 70 秒"
   ],
   [
     "全身姿态模型估计 33 个身体关键点。挥球从中取左腕 15、左食指 19、左小指 17；右手对应 16、20、18。以手腕为锚点，分别加上两个指尖方向的短位移。每个方向最多采用 28% 的有限长度向量，并随指尖可信程度减弱。指尖都不可靠时仍有手腕可用。手腕可信度低于 0.5 时，项目把这只手的掌心标为无效。 两掌都有效时，游戏取两掌中点作为原始控制位置。",
@@ -38,14 +48,14 @@ const notes = [
     "约 65 秒"
   ],
   [
-    "摄像头面部模型分别估计左右眼的闭合分数。半眨的示例为 0.40，乘 1.35 得 0.54，角色开度为 0.46。打开镜像会交换两侧。摄像头同时可提供头部方向，项目用它带动转头；这条链路没有估算玩家注视屏幕上的哪一点。大厅的“左右张望”另由动作进度驱动角色眼球和头部。",
-    "先切半眨，再开关镜像。切到小贝自己张望，比较动作前段和后段的眼球与转头方向。",
+    "Live2D 小贝是带网格、可变形的二维立绘，转头和表情产生立体感。脸部任务提供头部变换和左右眼、下巴等表情数值。代码把头部转角、眼皮开度、张嘴程度写到不同的模型参数，再由 Cubism 绘制。以示例左眼为例，闭合 40% 乘 1.35 得 54%，相应模型眼睛张开 46%；镜像交换接收的眼睛。玩家单独转动眼珠所注视的屏幕坐标不在这条映射的输出中。",
+    "依次选转头、半眨、张嘴，指着同一个模型观察哪一块画面变形。半眨时切换镜像。",
     [
+      "src/mirror/capture.ts#L100",
       "src/mirror/motion.ts#L72",
-      "src/mirror/PagePet.tsx#L241",
-      "src/mirror/petIdle.ts#L24"
+      "src/mirror/avatar.ts#L173"
     ],
-    "约 70 秒"
+    "约 60 秒"
   ],
   [
     "这是电脑对手自己的挥球场。决策器从还没吃掉的豆里选离自己最近的一颗。3D 演员按目标距离和高度选动作，由虚拟相机把动画中的双掌和胸口投影回赛场。课件用两张真实角色姿态和三颗教学豆，最后把挥击定格的控制点传给原项目挥球引擎，读取实际得分。真人和对手各记各的分。",
@@ -58,14 +68,15 @@ const notes = [
     "约 65 秒"
   ],
   [
-    "这页由浏览器离线演示原项目的联机协议。游戏的联机版通过六位房间码组队。两人准备后服务器生成同一局的随机种子，体感局在本机校准后统一开赛。相同配置和种子给两端相同的初始布置，后续动作和本地比分由各自的游戏决定。服务器接收比分并广播。",
-    "依次点准备、同步开赛和交换比分，对比相同的开场与各自的结果。",
+    "以单次语音按钮这一路为例。游戏录下语音，识别接口返回文字，然后发给聊天模块。启用在线能力时，请求含对话和当前对局信息。在线回复文字经语音合成转成音频，文本和音频可分段送回；本地对话规则也有按局况回答时长的逻辑。课件演示的是开局前的固定示例，复用原项目 duration.mp3。原语音播放器对一小段音频求均方根并放大，得到 0 到 1 的嘴部开度，角色按这个值驱动张嘴。本页用同一响度规则从原声预取样，并用五档原模型嘴型示意。",
+    "按三步走完一次问答。在最后一步试听或拖动声波，找一处停顿，比较它和响声处的嘴型。课件无需打开麦克风。",
     [
-      "server/duels.mjs#L34",
-      "server/duels.mjs#L85",
-      "server/duels.mjs#L110"
+      "src/mirror/CompanionChat.tsx#L331",
+      "src/mirror/companionDialogue.ts#L192",
+      "src/mirror/companionPcm.ts#L31",
+      "src/mirror/avatar.ts#L178"
     ],
-    "约 40 秒"
+    "约 45 秒"
   ],
   [
     "项目以各玩法的预设运动强度乘体重和有效小时数，四舍五入得到估计千卡。食物部分再用这份热量除以每份热量。每颗草莓按 12 克，每 100 克按 32 千卡，一颗约 3.84 千卡。三个食物数值是同一份热量的三种表示。",
@@ -220,36 +231,6 @@ function setBody(mode){
 choices('body',setBody);
 $('#crop-hips').addEventListener('change',()=>setBody($('[data-body][aria-pressed="true"]').dataset.body));
 drawTorso(shownBody);$('#chest-reading').textContent='先记住粉色胸口点的位置，再试着挥动手臂。';
-
-let blink='left';
-function drawBlink(){
-  const side=blink,mirrored=$('#blink-mirror').checked;
-  const left = side === 'part' ? .4 : Number(side === 'left');
-  const right = Number(side === 'right');
-  const pose=VisionRules.facePose(undefined,[{categoryName:'eyeBlinkLeft',score:left},{categoryName:'eyeBlinkRight',score:right}],mirrored);
-  const closed=pose.ParamEyeLOpen<1?'left':pose.ParamEyeROpen<1?'right':'open';
-  const opening=Math.min(pose.ParamEyeLOpen,pose.ParamEyeROpen);
-  const names={left:'左眼',right:'右眼',open:'双眼'};
-  $('#wink-mao').src='assets/vision/mao-'+closed+(side==='part'?'-part':'')+'.webp';
-  $('#wink-mao').alt=closed==='open'?'小贝双眼睁开':'小贝的'+names[closed]+'张开 '+Math.round(opening*100)+'%';
-  $('#model-open').textContent=names[closed]+' '+Math.round(opening*100)+'%';
-  const art=$('#player-eyes');art.replaceChildren();
-  for(const [name,cx,score] of [['right',104,right],['left',286,left]]){
-    const color=cvColors.ink;
-    svgElement('path',{d:'M'+(cx-39)+' 40q38 -17 78 0',fill:'none',stroke:color,'stroke-width':6,'stroke-linecap':'round'},art);
-    if(score===1)svgElement('path',{d:'M'+(cx-44)+' 66q44 26 88 0',fill:'none',stroke:color,'stroke-width':6,'stroke-linecap':'round'},art);
-    else{
-      const eye=svgElement('g',{transform:'translate(0 '+(68*score)+') scale(1 '+(1-score)+')'},art);
-      svgElement('path',{d:'M'+(cx-45)+' 68q45 -46 90 0q-45 40 -90 0Z',fill:'#fffefa',stroke:color,'stroke-width':4},eye);
-      dotSvg(eye,[cx,67],14,'#487688');dotSvg(eye,[cx,66],6,color);dotSvg(eye,[cx-4,62],3,'white');
-    }
-    labelSvg(art,cx,119,names[name],{'text-anchor':'middle',fill:color,'font-size':20});
-    $('#eye-level-'+name).value=score;$('#eye-pct-'+name).textContent=Math.round(score*100)+'%';
-  }
-  $('#blink-reading').textContent=side==='open'?'双眼闭合 0% → 小贝双眼张开 100%。':side==='part'?'闭合 40% × 1.35 = 54% → 小贝'+names[closed]+'张开 46%。':'闭合 100% → 小贝'+names[closed]+'完全合上。';
-}
-choices('blink',state=>{blink=state;drawBlink();});$('#blink-mirror').addEventListener('change',drawBlink);drawBlink();
-
 
 function moveRightPalm(){
   const right=Number($('#pair-slider').value);

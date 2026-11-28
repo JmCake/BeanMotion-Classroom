@@ -12,9 +12,18 @@ function showEnergy() {
   $('#kcal-value').textContent = kcal;
   const intensity = ClubRules.MODE_METADATA[$('#energy-mode').value].metValue;
   $('#energy-formula').textContent = intensity+' × '+weight+' × ('+seconds+' / 3600) ≈ '+kcal+' kcal';
-  for (const [id, grams, density] of foodEquivalents) {
-    $('#portion-'+id).textContent = Number((kcal*100/(grams*density)).toFixed(1));
+  const portions = foodEquivalents.map(([id,grams,density])=>({id,count:kcal*100/(grams*density)}));
+  const perTick = Math.max(1,Math.ceil(Math.max(...portions.map(food=>food.count))/4));
+  for (const {id,count} of portions) {
+    $('#portion-'+id).textContent = Number(count.toFixed(1));
+    const meter = document.querySelector('[data-food-meter="'+id+'"]');
+    if (meter) {
+      const total = Math.min(100,count/(4*perTick)*100);
+      meter.style.setProperty('--fill',total+'%');
+    }
   }
+  const scale = $('#portion-scale');
+  if (scale) scale.textContent = '每格代表 '+perTick+' 份 · 三种食物分别换算';
 }
 for (const control of $$('.energy-settings input,.energy-settings select')) control.addEventListener('input', showEnergy);
 showEnergy();

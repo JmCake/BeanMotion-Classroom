@@ -1,0 +1,140 @@
+'use strict';
+
+const framePoints = bodyPoints.map(([x,y])=>[(x-110)*2.35+300,(y-40)*1.21+18]);
+let frameLayer = 'image';
+function renderCameraFrame() {
+  const svg = $('#frame-view');
+  svg.replaceChildren();
+  const mapped = frameLayer === 'map';
+  const skeleton = frameLayer !== 'image';
+  const reflected = mapped && $('#frame-flip').checked;
+  const subject = svgElement('g',reflected ? {transform:'translate(600 0) scale(-1 1)'} : {},svg);
+  const shoulder=framePoints[11],hip=framePoints[23],head=framePoints[0];
+  for(const [a,b,c] of [[23,25,27],[24,26,28]]) {
+    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#192944',21);
+    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#586c96',14);
+  }
+  for (const [a,b,c] of [[11,13,15],[12,14,16]]) {
+    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#192944',15);
+    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#efb799',10);
+    dotSvg(subject,framePoints[c],8,'#efb799',{stroke:'#192944','stroke-width':2});
+  }
+  svgElement('path',{d:'M'+framePoints[12].join(' ')+' Q300 '+(shoulder[1]-12)+' '+shoulder.join(' ')+' L'+hip.join(' ')+' Q300 '+(hip[1]+10)+' '+framePoints[24].join(' ')+'Z',fill:'#ffcb3b',stroke:'#162740','stroke-width':3},subject);
+  svgElement('ellipse',{cx:head[0],cy:head[1],rx:26,ry:24,fill:'#edba9f',stroke:'#1c2944','stroke-width':3},subject);
+  svgElement('path',{d:'M276 45q-4-30 25-29q26 1 23 26q-14-5-18-13q-6 12-30 16Z',fill:'#26324c'},subject);
+  if (skeleton) {
+    for (const ids of bodyLinks) lineSvg(subject,ids.map(i=>framePoints[i]),'#135864',2.4);
+    framePoints.forEach((pt,i)=>dotSvg(subject,pt,mapped&&i===15?7:3.4,mapped&&i===15?'#ff79af':'#8df5e3',{stroke:'#15354b','stroke-width':1.3}));
+  }
+  if (!skeleton) {
+    svgElement('rect',{x:159,y:12,width:293,height:308,rx:8,fill:'none',stroke:'#237774','stroke-width':2,'stroke-dasharray':'10 5'},svg);
+    labelSvg(svg,459,37,'人体区域',{fill:'#255759','font-size':19});
+  }
+  const [x,y] = framePoints[15], nx=x/600, ny=y/338;
+  const rect=rules.computeCoverRect(600,338,1200,676,reflected);
+  const point=rules.mapNormalizedVideoToCanvas(nx,ny,rect);
+  if(mapped){
+    const wx=point.x/2;
+    svgElement('path',{d:'M'+wx+' '+y+'V310M'+wx+' '+y+'H55',fill:'none',stroke:'#9c365c','stroke-width':1.7,'stroke-dasharray':'6 5'},svg);
+    const right=wx>300, stop=wx+(right?39:-39);
+    lineSvg(svg,[[wx,y],[stop,y-25]],'#8e244c',2);
+    labelSvg(svg,stop+(right?5:-5),y-26,'左腕 #15',{fill:'#702142','text-anchor':right?'start':'end','font-size':18});
+  }
+  const info={
+    image:['这一帧只有像素。','摄像头送来一张抬手的画面。程序先在图像中定位人体，再估计肩、肘、腕等部位的位置。','输入 · 视频的一帧'],
+    pose:['33 个点勾出身体。','每个点都有固定编号和位置。连线只是帮人读图；程序可以单独取出左腕，也可以同时取出双肩。','输出 · 33 个人体关键点'],
+    map:['同一个手腕，要落在同一个地方。','左腕在原图的横向位置约占图宽的 '+Math.round(nx*100)+'%。切换镜像，坐标和画面一起翻转，标记依然贴着手腕。','赛场 1200 × 676　·　左腕 ('+Math.round(point.x)+', '+Math.round(point.y)+') px']
+  }[frameLayer];
+  $('#frame-title').textContent=info[0];$('#frame-copy').textContent=info[1];$('#frame-read').textContent=info[2];$('#frame-flip-wrap').hidden=!mapped;
+  svg.dataset.markers = String(skeleton ? framePoints.length : 0);
+}
+choices('frame',value=>{frameLayer=value;renderCameraFrame();});
+$('#frame-flip').addEventListener('change',renderCameraFrame);
+renderCameraFrame();
+
+let rigAction = 'turn';
+function renderRig() {
+  const mirrored = $('#rig-mirror').checked;
+  const angle = 20*Math.PI/180;
+  const matrix = [Math.cos(angle),0,-Math.sin(angle),0,0,1,0,0,Math.sin(angle),0,Math.cos(angle),0,0,0,0,1];
+  const input = rigAction === 'blink' ? [{categoryName:'eyeBlinkLeft',score:.4}] : [{categoryName:'jawOpen',score:.625}];
+  const pose=VisionRules.facePose(rigAction==='turn'?matrix:undefined,rigAction==='turn'?[]:input,mirrored);
+  let title,copy,reading,setting,asset,caption;
+  if(rigAction==='turn'){
+    const yaw=Math.round(pose.ParamAngleX);
+    title='转动头，改变脸的朝向。';copy='脸部模型估计头相对正面的角度，再把角度交给小贝。试着切换镜像，观察鼻尖和脸颊。';
+    reading='水平转头 +20°';setting=(yaw>0?'+':'')+yaw+'°';asset=yaw>0?'turn-pos':'turn-neg';caption='头部角度改变 · 原模型定格';
+  } else if(rigAction==='blink'){
+    const side=mirrored?'右眼':'左眼';
+    const openness=mirrored?pose.ParamEyeROpen:pose.ParamEyeLOpen;
+    title='半眨眼，眼皮也能停在半途。';copy='模型分别给两只眼睛一个闭合分数。程序放大闭合变化，再换成眼皮的张开程度。镜像决定由哪只眼接收。';
+    reading='左眼闭合 40%';setting=side+'开 '+Math.round(openness*100)+'%';asset=(mirrored?'right':'left')+'-part';caption='眼皮网格改变 · 原模型定格';
+  } else {
+    title='嘴张多大，立绘就跟多少。';copy='面部模型给出下巴张开的分数。项目把分数放大 1.6 倍，并限制到模型可用范围。';
+    reading='张嘴分数 0.625';setting='张口 '+Math.round(pose.ParamA*100)+'%';asset='vowel-4';caption='嘴部开度改变 · 原模型定格';
+  }
+  $('#rig-title').textContent=title;$('#rig-copy').textContent=copy;$('#rig-input').textContent=reading;$('#rig-output').textContent=setting;
+  $('#rig-caption').textContent=caption;$('#rig-actor').src='assets/vision/mao-'+asset+'.webp';$('#rig-actor').alt='小贝模型：'+setting;
+  $('#rig-mirror-wrap').hidden=rigAction==='mouth';
+}
+choices('rig',value=>{rigAction=value;renderRig();});
+$('#rig-mirror').addEventListener('change',renderRig);
+renderRig();
+
+const voiceText = {
+  listen:['把问题听成文字。','单次语音输入先录下玩家的话，送去识别。聊天模块收到的是一句可以读取的文字。','识别结果示例　“一局能玩多久？”'],
+  reply:['同一个问题，要看人在什么时候问。','开局前可以回答可选时长；比赛中则能用本局时长和剩余时间回答。游戏把对局信息交给回复模块。','开局前的示例回复　“开局时可以选 30、60 或 90 秒。”'],
+  speak:['一边播声音，一边推嘴型。','在线语音合成把回复文字变成声音，分段送来播放。小贝按每一小段声音的响度张嘴。拖动声波，找找她何时闭嘴。','离线演示 · 使用项目收录的同一句原声']
+};
+const clip=$('#voice-clip'),scrub=$('#voice-scrub'),wave=$('#voice-wave');
+let activeVoiceStep='listen',voiceTick=0,playRequest=0;
+for(let i=0;i<100;i++){
+  const from=Math.floor(i*voiceEnvelope.levels.length/100),to=Math.floor((i+1)*voiceEnvelope.levels.length/100);
+  const height=2+.33*Math.max(0,...voiceEnvelope.levels.slice(from,to));
+  svgElement('rect',{x:i*5+1,y:(42-height)/2,width:3.25,height,rx:1.5,fill:'#14676f'},wave);
+}
+const playhead=svgElement('line',{x1:0,x2:0,y1:0,y2:42,stroke:'#943156','stroke-width':3},wave);
+function setVoiceTime(time){
+  const t=Math.max(0,Math.min(voiceEnvelope.duration,time));
+  const idx=Math.min(voiceEnvelope.levels.length-1,Math.floor(t/voiceEnvelope.step));
+  const level=t>=voiceEnvelope.duration?0:voiceEnvelope.levels[idx];
+  const speaker=$('#speaker-face');
+  const mouthImage='assets/vision/mao-vowel-'+Math.round(level/25)+'.webp';
+  if(speaker.getAttribute('src')!==mouthImage)speaker.src=mouthImage;
+  const ratio=t/voiceEnvelope.duration;
+  playhead.setAttribute('x1',ratio*500);playhead.setAttribute('x2',ratio*500);
+  scrub.value=Math.round(ratio*1000);$('#mouth-value').textContent='张口 '+level+'%';
+  $('#voice-time').textContent=t.toFixed(1)+' / '+voiceEnvelope.duration.toFixed(1)+' 秒';
+}
+function stopVoice(reset=false){
+  playRequest++;cancelAnimationFrame(voiceTick);clip.pause();
+  if(reset){if(clip.readyState>0)clip.currentTime=0;setVoiceTime(0);}
+  $('#voice-play').textContent='▷ 听原声';
+}
+function showVoiceStep(step){
+  stopVoice(true);activeVoiceStep=step;
+  const info=voiceText[step];$('#voice-title').textContent=info[0];$('#voice-copy').textContent=info[1];$('#voice-detail').textContent=info[2];
+  $('#voice-player').hidden=step!=='speak';$('#voice-hint').hidden=step==='speak';
+  $('#reply-bubble').textContent=step==='listen'?'等你提问…':'开局时可以选 30、60 或 90 秒。';
+}
+choices('voice-step',showVoiceStep);
+showVoiceStep('listen');
+scrub.addEventListener('input',()=>{
+  stopVoice();const t=Number(scrub.value)*voiceEnvelope.duration/1000;
+  if(clip.readyState>0)clip.currentTime=t;setVoiceTime(t);
+});
+$('#voice-play').addEventListener('click',async()=>{
+  if(!clip.paused){stopVoice();return;}
+  const request=++playRequest;
+  setSound(true);
+  const start=Number(scrub.value)>=998?0:Number(scrub.value)*voiceEnvelope.duration/1000;
+  clip.currentTime=start;
+  try{await clip.play();}catch{if(request===playRequest)$('#voice-play').textContent='▷ 重新试听';return;}
+  if(request!==playRequest || activeVoiceStep!=='speak')return;
+  $('#voice-play').textContent='Ⅱ 暂停';
+  function sync(){setVoiceTime(clip.currentTime);if(!clip.paused&&!clip.ended)voiceTick=requestAnimationFrame(sync);}
+  sync();
+});
+clip.addEventListener('ended',()=>stopVoice(true));
+for(const event of ['slidechange','soundmuted','panelopen'])document.addEventListener(event,()=>stopVoice(true));
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopVoice(true);});

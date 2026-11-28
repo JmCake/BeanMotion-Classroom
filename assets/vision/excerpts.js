@@ -1,6 +1,22 @@
 const deckExcerpts = {
   "2": [
     {
+      "name": "一帧人体关键点",
+      "file": "src/vision/poseTracker.ts",
+      "start": 200,
+      "code": "  detectLandmarks(video: HTMLVideoElement, timestampMs: number): NormalizedLandmark[] | null {\n    if (!this.landmarker || video.readyState < 2) return null;\n    if (video.currentTime === this.lastVideoTime) return null;\n    this.lastVideoTime = video.currentTime;\n\n    const monoTs = Math.max(timestampMs, this.lastTimestampMs + 1);\n    this.lastTimestampMs = monoTs;\n\n    const result = this.landmarker.detectForVideo(video, monoTs);\n    return result.landmarks[0] ?? [];",
+      "explanation": "跳过已读到的视频帧。对新帧推理，取第一组人体关键点。"
+    },
+    {
+      "name": "镜像与坐标",
+      "file": "src/vision/coordMapper.ts",
+      "start": 42,
+      "code": "export function mapNormalizedVideoToCanvas(\n  nx: number,\n  ny: number,\n  rect: VideoCoverRect\n): { x: number; y: number; normX: number; normY: number } {\n  const mappedNx = rect.mirrored ? 1 - nx : nx;\n  const x = rect.drawX + mappedNx * rect.drawW;\n  const y = rect.drawY + ny * rect.drawH;\n  return {\n    x,\n    y,\n    normX: x / rect.canvasW,",
+      "explanation": "将同一套缩放、平移和镜像用于关键点，标记才能跟上画面。"
+    }
+  ],
+  "3": [
+    {
       "name": "手腕和指尖",
       "file": "src/vision/poseTracker.ts",
       "start": 237,
@@ -22,7 +38,7 @@ const deckExcerpts = {
       "explanation": "原始控制点分别取两掌横、纵坐标的平均值，再按舞台短边归一化。"
     }
   ],
-  "3": [
+  "4": [
     {
       "name": "肩中点到髋中点",
       "file": "src/vision/poseTracker.ts",
@@ -38,30 +54,30 @@ const deckExcerpts = {
       "explanation": "髋部暂时不可用时，项目使用肩宽估算胸口相对双肩的偏移。"
     }
   ],
-  "4": [
+  "5": [
     {
-      "name": "脸部检测输出",
-      "file": "src/mirror/capture.ts",
-      "start": 105,
-      "code": "            if (pending) {\n              report(pending.hint, pending.percent);\n            } else {\n              const body = bodyPose(calibration.level(points, aspect), aspect, mirrored, character());\n              const head = facePose(matrix, result.faceBlendshapes[0]?.categories, mirrored, calibration.head);\n              onPose({ ...body, ...head });\n              const hasBody = 'ParamBodyAngleZ' in body, hasFace = result.faceLandmarks.length > 0;",
-      "explanation": "摄像头处理链分别读取身体关键点和脸部表情，把面部检测结果交给角色映射。"
-    },
-    {
-      "name": "左右眼映射",
+      "name": "头部转动与镜像",
       "file": "src/mirror/motion.ts",
-      "start": 80,
-      "code": "  }\n  for (const { categoryName, score } of shapes) {\n    if (categoryName === 'eyeBlinkLeft') pose[mirrored ? 'ParamEyeROpen' : 'ParamEyeLOpen'] = 1 - clamp(score * 1.35);\n    if (categoryName === 'eyeBlinkRight') pose[mirrored ? 'ParamEyeLOpen' : 'ParamEyeROpen'] = 1 - clamp(score * 1.35);\n    if (categoryName === 'jawOpen') pose.ParamA = clamp(score * 1.6);\n  }\n  return pose;",
-      "explanation": "闭眼程度来自表情模型。开启镜像跟随时，角色接收信号的左右眼互换。"
+      "start": 72,
+      "code": "export function facePose(matrix: number[] | undefined, shapes: Category[] = [], mirrored = true, neutral?: HeadAngles): RigPose {\n  const pose: RigPose = {};\n  const direction = mirrored ? -1 : 1;\n  const head = headAngles(matrix);\n  if (head) {\n    pose.ParamAngleX = clamp(direction * (head.yaw - (neutral?.yaw ?? 0)), 30);\n    pose.ParamAngleY = clamp(head.pitch - (neutral?.pitch ?? 0), 30);\n    pose.ParamAngleZ = clamp(-direction * (head.roll - (neutral?.roll ?? 0)), 30);\n  }\n  for (const { categoryName, score } of shapes) {",
+      "explanation": "变换矩阵给出头部方向，减去正面基准并限制角色的转角。"
     },
     {
-      "name": "主动张望",
-      "file": "src/mirror/petIdle.ts",
-      "start": 20,
-      "code": "export function idleGesturePose(kind: IdleGesture, progress: number): RigPose {\n  const t = clamp(progress), e = smooth(t / .24) * smooth((1 - t) / .27);\n  const wave = Math.sin(t * Math.PI * 6);\n  const pose: RigPose = {};\n  if (kind === 'look') {\n    pose.ParamAngleX = Math.sin(t * Math.PI * 2) * 13 * e;\n    pose.ParamEyeBallX = Math.sin(t * Math.PI * 2) * .65 * e;\n  } else if (kind === 'tilt') {",
-      "explanation": "动作进度驱动眼球和头部摆动。"
+      "name": "眼皮和张嘴",
+      "file": "src/mirror/motion.ts",
+      "start": 81,
+      "code": "  for (const { categoryName, score } of shapes) {\n    if (categoryName === 'eyeBlinkLeft') pose[mirrored ? 'ParamEyeROpen' : 'ParamEyeLOpen'] = 1 - clamp(score * 1.35);\n    if (categoryName === 'eyeBlinkRight') pose[mirrored ? 'ParamEyeLOpen' : 'ParamEyeROpen'] = 1 - clamp(score * 1.35);\n    if (categoryName === 'jawOpen') pose.ParamA = clamp(score * 1.6);\n  }\n  return pose;",
+      "explanation": "左右眼和下巴分别映射到角色眼皮和嘴部。"
+    },
+    {
+      "name": "参数驱动原立绘",
+      "file": "src/mirror/avatar.ts",
+      "start": 170,
+      "code": "  const apply = () => {\n    if (!model) return;\n    const core = model.internalModel.coreModel;\n    if (mode !== 'native' && mode !== 'original') {\n      for (const key of Object.keys(current)) {\n        if (!key.startsWith('mesh') && !key.startsWith('PartArm')) core.setParameterValueById(key, current[key]);\n      }\n    }\n    // Voice remains the final mouth layer, even during follow or celebration.\n    if (mouth !== undefined) {\n      for (const vowel of ['ParamI', 'ParamU', 'ParamE', 'ParamO']) core.setParameterValueById(vowel, 0);\n      core.setParameterValueById('ParamA', mouth);\n    }",
+      "explanation": "把参数写入角色的 Cubism 模型；语音播放也可驱动嘴部。"
     }
   ],
-  "5": [
+  "6": [
     {
       "name": "选择最近的豆",
       "file": "src/engine/computerRival.ts",
@@ -91,30 +107,37 @@ const deckExcerpts = {
       "explanation": "将动作生成的控制点交给对手自己的玩法引擎。"
     }
   ],
-  "6": [
+  "7": [
     {
-      "name": "加入指定房间",
-      "file": "server/duels.mjs",
-      "start": 99,
-      "code": "        } else if (msg.type === 'join') {\n          const found = rooms.get(msg.code);\n          if (!found) return error('找不到这个房间，请核对房间码和游戏网址。');\n          if (found.players.length !== 1 || found.phase !== 'waiting') return error('这个房间已满，请加入其他房间。');\n          room = found;\n          room.players.push(player);\n          expire(room, 15);",
-      "explanation": "服务器按房间码寻找仍可加入的对局。"
+      "name": "语音转文字",
+      "file": "src/mirror/CompanionChat.tsx",
+      "start": 328,
+      "code": "      setVoiceState('transcribing');\n      const timer = window.setTimeout(() => task.abort.abort(), 32000);\n      try {\n        const response = await fetch('/api/companion/asr', {\n          method: 'POST', headers: { 'Content-Type': 'audio/wav' }, body: audio, signal: task.abort.signal\n        });\n        const value = await response.json().catch(() => null);\n        if (!response.ok) {",
+      "explanation": "单次语音输入将声音样本发送到识别接口。"
     },
     {
-      "name": "同一局种子与开赛时间",
-      "file": "server/duels.mjs",
-      "start": 34,
-      "code": "  }\n  function prepare(room) {\n    room.phase = 'preparing';\n    room.round++;\n    room.seed = randomInt(0x100000000);\n    room.startAt = null;\n    for (const player of room.players) Object.assign(player, { score: 0, ready: false, calibrated: false });\n    expire(room, 5);\n  }\n  function start(room) {\n    clearTimeout(room.timer);\n    room.phase = 'playing';\n    room.startAt = Date.now() + countdown.totalMs;\n    // Allow the final in-flight score to arrive after the local play clock closes.",
-      "explanation": "准备阶段生成种子，两端准备好后统一设定开始时刻。"
+      "name": "带上对局信息",
+      "file": "src/mirror/CompanionChat.tsx",
+      "start": 263,
+      "code": "    let received = false, textDone = false;\n    try {\n      const response = await fetch('/api/companion/chat/stream', {\n        method: 'POST', headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify({ messages: history, round, voice: Boolean(audio) }), signal: request.signal\n      });\n      await readFrames(response, request.signal, frame => {",
+      "explanation": "在线回复的请求包含对话与对局上下文。"
     },
     {
-      "name": "接收本局比分",
-      "file": "server/duels.mjs",
-      "start": 110,
-      "code": "      if (msg.type === 'ready' && (room.phase === 'waiting' || room.phase === 'finished')) {\n        player.ready = true;\n        if (room.players.length === 2 && room.players.every(p => p.ready)) prepare(room);\n      } else if (msg.type === 'calibrated' && room.phase === 'preparing') {\n        player.calibrated = true;\n        if (room.players.every(p => p.calibrated)) start(room);\n      } else if ((msg.type === 'score' || msg.type === 'finish') && room.phase === 'playing' && Date.now() >= room.startAt &&\n        Date.now() <= room.startAt + room.rules.seconds * 1000 + 500 &&\n        Number.isSafeInteger(msg.score) && msg.score >= 0 && msg.score <= 1000000) {\n        if (msg.type === 'score' && msg.score === player.score) return;\n        player.score = msg.score;\n        if (msg.type === 'finish') return finish(room);\n      } else return;\n      publish(room);\n    });",
-      "explanation": "服务端检查对局阶段和时间，再接受成绩。"
+      "name": "同一句时长问题",
+      "file": "src/mirror/companionDialogue.ts",
+      "start": 190,
+      "code": "      return round ? (match ? '看看记分板，' : '刚才那局，') + describeScore(round) : lines.noScore;\n    }\n    if (/多久|几秒|时间/.test(message)) return match ? `这局选了 ${match.duration} 秒，计时器上还剩 ${match.remaining} 秒。` : lines.duration;\n    if (/笑|逗|幽默/.test(message) || another && this.lastTopic === 'joke') {",
+      "explanation": "本地回复规则根据是否有对局输出不同的时长回答。"
+    },
+    {
+      "name": "声音响度驱动嘴型",
+      "file": "src/mirror/companionPcm.ts",
+      "start": 31,
+      "code": "  mouth() {\n    if (!this.started || this.ended || !this.analyser) return;\n    const data = new Uint8Array(this.analyser.fftSize);\n    this.analyser.getByteTimeDomainData(data);\n    return Math.min(1, 4.4 * Math.sqrt(data.reduce((sum, value) => sum + ((value - 128) / 128) ** 2, 0) / data.length));\n  }",
+      "explanation": "取一个音频窗口的均方根，放大并限幅，得到嘴巴开度。"
     }
   ],
-  "7": [
+  "8": [
     {
       "name": "运动消耗估计",
       "file": "src/rewards/grading.ts",

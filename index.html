@@ -18,8 +18,11 @@
   <script defer src="brief.js"></script>
   <script defer src="food-demo.js"></script>
   <script defer src="specialties.js"></script>
+  <script defer src="assets/vision/voice-envelope.js"></script>
+  <script defer src="vision-story.js"></script>
   <link rel="stylesheet" href="brief.css">
   <link rel="stylesheet" href="specialties.css">
+  <link rel="stylesheet" href="vision-story.css">
 </head>
 <body>
 <div id="viewport"><div id="deck">
@@ -42,7 +45,7 @@
         <div class="kicker"><span></span> ENGINE LAB <em>/</em> 计算机视觉</div>
         <h1 class="cover-type"><span>MOTION</span><span>ENGINE<span class="period">.</span></span></h1>
         <h2>摄像头怎样读懂身体？</h2>
-        <p>从真人的手掌，到虚拟对手的挥击，再看一局运动怎样变成几颗草莓。</p>
+        <p>摄像头怎样找到掌心与胸口？从这两个点出发，看运动豆和数字人怎样动起来。</p>
         <div class="cover-action"><button class="primary" data-go="1"><i data-icon="play"></i> 开始展示</button><small>或按 <kbd>→</kbd> 翻页</small></div>
       </div>
       <div class="cover-art" aria-label="原版挥球角色运动海报">
@@ -62,6 +65,11 @@
         <div class="club-stations" role="group" aria-label="选择功能，在本页查看介绍"><button class="station" data-feature="0" aria-controls="feature-detail" aria-pressed="true" style="left:8%;top:141px"><span class="station-pin">01</span><b>体感挑战</b><small>挥球 · 顺序 · 闪避</small></button><button class="station" data-feature="1" aria-controls="feature-detail" aria-pressed="false" style="left:23%;top:57px"><span class="station-pin">02</span><b>对战擂台</b><small>双人联机 · 3D 对手</small></button><button class="station" data-feature="2" aria-controls="feature-detail" aria-pressed="false" style="left:40%;top:158px"><span class="station-pin">03</span><b>小贝陪玩</b><small>Live2D 数字人</small></button><button class="station" data-feature="3" aria-controls="feature-detail" aria-pressed="false" style="left:57%;top:56px"><span class="station-pin">04</span><b>比赛回放</b><small>录像 · 十秒高光</small></button><button class="station" data-feature="4" aria-controls="feature-detail" aria-pressed="false" style="left:74%;top:158px"><span class="station-pin">05</span><b>成长奖励</b><small>经验 · 能量豆 · 卡钻</small></button><button class="station" data-feature="5" aria-controls="feature-detail" aria-pressed="false" style="left:90%;top:59px"><span class="station-pin">06</span><b>热量换算</b><small>运动消耗 · 食物份量</small></button></div></div>
       <div id="feature-detail" class="feature-detail" aria-live="polite"><img id="feature-art" src="assets/swing-run.webp" alt=""><div><h3 id="feature-title"></h3><p id="feature-copy"></p></div><small>点选功能<br>原地查看</small></div>
     </section>
+    <section class="slide frame-science" data-name="视觉起点 · 一帧里的 33 个点" hidden>
+  <div class="page-heading"><div class="kicker"><span></span> POSE LANDMARKER <em>/</em> 摄像头输入</div><h2>摄像头看到人，<mark>游戏读到什么？</mark></h2></div>
+  <div class="frame-layout"><figure class="camera-sheet"><figcaption><b>同一帧抬手动作</b><span>教学示意</span></figcaption><svg id="frame-view" viewBox="0 0 600 338" role="img" aria-label="同一人体的图像、33个关键点及手腕坐标"></svg></figure>
+  <div class="frame-copy"><div class="experiment-options" role="group" aria-label="观察这一帧"><button data-frame="image" aria-pressed="true">看画面</button><button data-frame="pose" aria-pressed="false">标出 33 点</button><button data-frame="map" aria-pressed="false">取手腕</button></div>
+  <h3 id="frame-title"></h3><p id="frame-copy"></p><output id="frame-read" aria-live="polite"></output><label id="frame-flip-wrap" hidden><input type="checkbox" id="frame-flip"> 镜像显示</label></div></div></section>
     <section class="slide cv cv-palm" data-name="挥球 · 掌心估计" hidden>
       <div class="cv-intro"><div class="kicker"><span></span> POSE LANDMARKS <em>/</em> 挥球吃豆人</div>
         <h2>挥球时，<mark>掌心在哪？</mark></h2>
@@ -94,24 +102,13 @@
         <label class="crop-mode"><input type="checkbox" id="crop-hips"> 把髋部裁出画面</label><p class="observation" id="chest-reading" aria-live="polite"></p><figure class="shot-slot" data-shot="dodge" data-file=""><div class="shot-paper"><span>实机截图待补</span></div><figcaption>闪避吃豆人 · 侧身或下蹲</figcaption></figure></div>
 
     </section>
-    <section class="slide cv cv-eyes" data-name="小贝 · 眨眼与张望" hidden>
-      <div class="cv-heading"><div class="kicker"><span></span> FACE TRACKING <em>/</em> 小贝动作跟随</div><h2>小贝的眼睛，<mark>是谁在控制？</mark></h2><p class="eyeline">动作跟随读取玩家两只眼的闭合程度；在大厅里，小贝也可以自己左右张望。</p></div>
-      <div class="pet-switch experiment-options" role="group" aria-label="小贝眼睛的驱动方式"><button data-eye-mode="follow" aria-pressed="true">跟着玩家眨眼</button><button data-eye-mode="idle" aria-pressed="false">小贝自己张望</button></div><div id="follow-panel"><div class="eye-lab">
-        <figure class="eye-input drawing"><figcaption><b>玩家 · 正面示意</b><span>闭眼程度</span></figcaption>
-          <svg viewBox="0 0 390 132" role="img" aria-label="正面看到的玩家左右眼"><g id="player-eyes"></g></svg>
-          <div class="eye-levels"><div><span>玩家左眼</span><meter id="eye-level-left" min="0" max="1"></meter><output id="eye-pct-left"></output></div><div><span>玩家右眼</span><meter id="eye-level-right" min="0" max="1"></meter><output id="eye-pct-right"></output></div></div>
-        </figure>
-        <div class="eye-wire"><span>表情信号</span><b aria-hidden="true">→</b><label class="mirror-mode"><input type="checkbox" id="blink-mirror" checked> 镜像跟随</label></div>
-        <figure class="eye-output drawing"><figcaption><b>小贝 · 原模型定格</b><span>张开程度 · <output id="model-open"></output></span></figcaption><img id="wink-mao" src="assets/vision/mao-right.webp" alt="小贝眨右眼"></figure>
-      </div>
-      <div class="eyes-controls"><div class="experiment-options" role="group" aria-label="玩家的动作"><button data-blink="open" aria-pressed="false">双眼睁开</button><button data-blink="part" aria-pressed="false">左眼半眨</button><button data-blink="left" aria-pressed="true">闭左眼</button><button data-blink="right" aria-pressed="false">闭右眼</button></div><p id="blink-reading" aria-live="polite"></p></div>
-
-    </div>
-      <div id="idle-panel" class="idle-panel" hidden>
-        <figure class="idle-portrait"><img id="idle-mao" src="assets/vision/mao-look-a.webp" alt="小贝左右张望的原模型定格"></figure>
-        <div class="idle-desc"><div class="kicker"><span></span> 大厅 / 左右张望</div><h3>一段动作，带动眼球和头。</h3><p>动作播到不同位置，程序把眼球向两侧移动，同时让头轻轻转动。</p>
-        <div class="experiment-options" role="group" aria-label="张望动画取样"><button data-look="a" aria-pressed="true">动作前段</button><button data-look="b" aria-pressed="false">动作后段</button></div><output id="look-reading"></output></div>
-      </div><figure class="shot-slot" data-shot="pet" data-file=""><div class="shot-paper"><span>实机截图待补</span></div><figcaption>大厅 · 小贝动作跟随</figcaption></figure></section>
+    <section class="slide puppet-science cv" data-name="Live2D 小贝 · 立绘怎样跟人动" hidden>
+  <div class="page-heading"><div class="kicker"><span></span> LIVE2D CUBISM <em>/</em> 大厅 · 动作跟随</div><h2>一张立绘，<mark>怎样跟你做表情？</mark></h2></div>
+  <div class="rig-layout"><div class="rig-copy"><div class="experiment-options" role="group" aria-label="选择玩家动作"><button data-rig="turn" aria-pressed="true">转头</button><button data-rig="blink" aria-pressed="false">半眨左眼</button><button data-rig="mouth" aria-pressed="false">张嘴</button></div>
+    <h3 id="rig-title"></h3><p id="rig-copy"></p><div class="rig-values"><div><small>摄像头读数示例</small><strong id="rig-input"></strong></div><b aria-hidden="true">→</b><div><small>小贝的动作参数</small><strong id="rig-output"></strong></div></div>
+    <label id="rig-mirror-wrap" class="mirror-mode"><input type="checkbox" id="rig-mirror" checked> 镜像跟随</label>
+    <p class="rig-method">Live2D 把立绘拆成带网格的图层。参数改变时，网格带着五官和脸部图案一起变形。</p></div>
+    <figure class="rig-portrait"><div class="rig-photo"><img id="rig-actor" src="assets/vision/mao-turn-neg.webp" alt="小贝转头的原模型定格"><div class="rig-reference"><img src="assets/vision/mao-vowel-0.webp" alt="同一模型的正面放松姿态"><span>正面参考</span></div></div><figcaption id="rig-caption"></figcaption></figure></div><figure class="shot-slot" data-shot="pet" data-file=""><div class="shot-paper"><span>实机截图待补</span></div><figcaption>大厅 · 小贝动作跟随</figcaption></figure></section>
     <section class="slide club-slide featured-rival" data-name="索尼 3D 对手 · 从选豆到判分" hidden>
   <div class="page-heading"><div class="kicker"><span></span> SPORTS RAYNOS-CHAN <em>/</em> 索尼 3D 对手 · 挥球</div><h2>3D 对手<mark>怎么吃到这颗豆？</mark></h2></div>
   <div class="rival-layout"><figure class="rival-poster"><div class="rival-stage">
@@ -120,17 +117,19 @@
     <figcaption>Sports RAYNOS-chan © Sony Corporation <span>原角色姿态 · 教学豆阵</span></figcaption></figure>
     <div class="rival-copy"><div class="experiment-options" role="group" aria-label="3D 对手决策"><button data-solo="aim" aria-pressed="true">选一颗豆</button><button data-solo="swing" aria-pressed="false">挥向目标</button><button data-solo="score" aria-pressed="false">查看判分</button></div>
     <h3 id="solo-title"></h3><p id="solo-description"></p><p id="solo-reading" class="feature-result" aria-live="polite"></p></div></div></section>
-    <section class="slide club-slide room-slide" data-name="真人联机 · 六位房间码" hidden>
-  <div class="page-heading"><div class="kicker"><span></span> TWO PLAYER <em>/</em> 真人联机 · 离线协议图解</div><h2>两台电脑，<mark>怎样跑同一场比赛？</mark></h2></div>
-  <div class="room-wire"><figure class="room-seat"><figcaption>房主 <small>本机 A</small></figcaption><svg id="host-board" viewBox="0 0 360 185" role="img" aria-label="房主的赛场示意"></svg><strong id="host-state"></strong></figure>
-    <div class="room-server"><div class="wire-node" aria-hidden="true">⇄</div><b>房间服务（示意）</b><output id="room-packet"></output></div>
-    <figure class="room-seat"><figcaption>同伴 <small>本机 B</small></figcaption><svg id="guest-board" viewBox="0 0 360 185" role="img" aria-label="同伴的赛场示意"></svg><strong id="guest-state"></strong></figure></div>
-  <div class="room-explain"><div class="experiment-options" role="group" aria-label="查看联机阶段"><button data-room="join" aria-pressed="true">房间码组队</button><button data-room="ready" aria-pressed="false">准备与校准</button><button data-room="start" aria-pressed="false">同步开赛</button><button data-room="score" aria-pressed="false">交换比分</button></div>
-  <p id="room-reading" aria-live="polite"></p></div></section>
+    <section class="slide voice-science" data-name="语音交互 · 声音怎样驱动嘴型" hidden>
+  <div class="page-heading"><div class="kicker"><span></span> VOICE INTERACTION <em>/</em> 小贝陪玩</div><h2>小贝怎样听你问，<mark>再开口回答？</mark></h2></div>
+  <div class="voice-layout"><div class="voice-story"><div class="voice-question"><small>玩家 · 示例问题</small><strong>“一局能玩多久？”</strong></div>
+    <div class="experiment-options" role="group" aria-label="查看语音链路"><button data-voice-step="listen" aria-pressed="true">① 声音转文字</button><button data-voice-step="reply" aria-pressed="false">② 组织回复</button><button data-voice-step="speak" aria-pressed="false">③ 播放与嘴型</button></div>
+    <h3 id="voice-title"></h3><p id="voice-copy"></p><p id="voice-detail" class="feature-result" aria-live="polite"></p></div>
+    <figure class="voice-monitor"><figcaption><b>小贝 · 对白回放</b><span>原游戏录音</span></figcaption>
+    <div class="voice-face"><img id="speaker-face" src="assets/vision/mao-vowel-0.webp" alt="小贝的嘴型"><span id="reply-bubble">等你提问…</span></div>
+    <div id="voice-player" hidden><div class="wave-head"><label for="voice-scrub">录音响度</label><output id="mouth-value"></output></div><div class="sound-tape"><svg id="voice-wave" viewBox="0 0 500 42" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="voice-scrub" min="0" max="1000" step="1" value="0" aria-label="拖动查看录音时间与小贝嘴型"></div><div class="voice-transport"><button id="voice-play">▷ 听原声</button><output id="voice-time"></output></div></div>
+    <div id="voice-hint">第三步可试听，并拖动声波看嘴型。</div></figure></div><audio id="voice-clip" src="assets/vision/stella-duration.mp3" preload="metadata"></audio></section>
     <section class="slide club-slide" data-name="卡路里与食物份量" hidden>
       <div class="page-heading"><div class="kicker"><span></span> ENERGY KITCHEN <em>/</em> 运动消耗</div><h2>这一局，<mark>相当于几颗草莓？</mark></h2></div>
       <div class="energy-layout"><div class="energy-settings"><h3>这一局怎么估算？</h3><label for="energy-mode">玩法强度 · 预设 MET</label><select id="energy-mode"><option value="swing">挥球 · 4.2 MET</option><option value="sequence">顺序 · 3.8 MET</option><option value="dodge" selected>闪避 · 4.8 MET</option></select><label for="energy-time">有效时长 · 游戏计时 <output id="sec-value"></output></label><input id="energy-time" type="range" min="0" max="90" step="1" value="90"><label for="energy-weight">体重 · 玩家填写 <output id="kg-value"></output></label><input id="energy-weight" type="range" min="20" max="120" value="75"><p><b id="energy-formula"></b><br>每颗草莓约 3.84 kcal（12 克 × 32 kcal / 100 克）。</p></div>
-      <div class="food-poster"><div class="energy-total"><span>本局估算</span><div><b id="kcal-value"></b> kcal</div></div><h3>相当于下面任意一种食物的热量</h3><div class="food-servings"><figure><img src="assets/food/ice-cream.png" alt="香草冰淇淋"><figcaption>香草冰淇淋</figcaption><strong><output id="portion-ice-cream"></output><small>小勺</small></strong><span>5 克 / 勺</span></figure><figure><img src="assets/food/strawberry.png" alt="草莓"><figcaption>草莓</figcaption><strong><output id="portion-strawberry"></output><small>颗</small></strong><span>12 克 / 颗</span></figure><figure><img src="assets/food/banana.png" alt="香蕉"><figcaption>香蕉</figcaption><strong><output id="portion-banana"></output><small>片</small></strong><span>10 克 / 片</span></figure></div></div></div></section>
+      <div class="food-poster"><div class="energy-total"><span>本局估算</span><div><b id="kcal-value"></b> kcal</div></div><h3>相当于下面任意一种食物的热量</h3><div class="food-servings"><figure><img src="assets/food/ice-cream.png" alt="香草冰淇淋"><figcaption>香草冰淇淋</figcaption><strong><output id="portion-ice-cream"></output><small>小勺</small></strong><div class="portion-meter" data-food-meter="ice-cream" aria-hidden="true"></div><span>5 克 / 勺</span></figure><figure><img src="assets/food/strawberry.png" alt="草莓"><figcaption>草莓</figcaption><strong><output id="portion-strawberry"></output><small>颗</small></strong><div class="portion-meter" data-food-meter="strawberry" aria-hidden="true"></div><span>12 克 / 颗</span></figure><figure><img src="assets/food/banana.png" alt="香蕉"><figcaption>香蕉</figcaption><strong><output id="portion-banana"></output><small>片</small></strong><div class="portion-meter" data-food-meter="banana" aria-hidden="true"></div><span>10 克 / 片</span></figure></div><p id="portion-scale"></p></div></div></section>
     <section class="slide finale" data-name="实机接力" hidden>
       <div class="finish-copy"><div class="kicker"><span></span> LIVE DEMO <em>/</em> 实机接力</div><div class="finish-type">YOUR<br><span>MOVE!</span></div><h2>轮到身体上场了。</h2><p>合拢双手扫过豆阵，听小贝为你欢呼。<br>完整打完一局，再看奖励账本和食物换算。</p>
       <a class="primary" id="live-link" href="https://mentor-larger-permissions-advisors.trycloudflare.com/" target="_blank" rel="noopener noreferrer"><i data-icon="play"></i> 打开实机演示 <i data-icon="external"></i></a>
@@ -138,7 +137,7 @@
       <div class="finish-art"><div class="finish-ring"></div><span class="finish-check"></span><img class="finish-blue" src="assets/dodge-run.webp" alt=""><img class="finish-pink" src="assets/sequence-run.webp" alt=""><img class="finish-yellow" src="assets/swing-run.webp" alt="三位原版运动豆在终点会合"><span class="finish-stamp">FINISH</span></div>
     </section>
   </main>
-  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>09</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
+  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>10</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
   <div class="wipe" aria-hidden="true"></div><div id="particles" aria-hidden="true"></div>
   <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><div><span class="micro" id="panel-tag"></span><h2 id="panel-title"></h2></div><button data-action="close" title="关闭 (Esc)" aria-label="关闭"><i data-icon="close"></i></button></div><div id="panel-body"></div></dialog>
   <div id="announce" class="sr" role="status"></div>

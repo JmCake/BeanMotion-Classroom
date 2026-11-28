@@ -1,21 +1,21 @@
-# BeanMotion · 计算机视觉与特色玩法
+# BeanMotion · 摄像头怎样读懂身体？
 
-打开[九页课堂](index.html)。建议讲 6–7 分钟，再进入真实游戏。课程、原理图和互动示例支持离线播放。挥球、闪避和小贝页面已为授课者的实机截图预留位置。
+打开[十页互动课件](index.html)。建议用约 4 分钟讲摄像头、人体关键点与表情驱动，再用约 2–3 分钟展示项目特色。可直接离线打开 HTML；三个实机截图位留给讲者后续补图。
 
-| 页码 | 对应模块 | 课堂实验 |
+| 页码 | 课堂问题 | 可演示的变化 |
 | --- | --- | --- |
-| 1–2 | 开场与运动馆赛道 | 在原赛道上浏览项目功能。 |
-| 3 | 挥球吃豆人 | 改变手腕、指尖的遮挡，观察掌心，再拖动右掌查看双掌中点。 |
-| 4 | 闪避吃豆人 | 比较挥臂与下蹲，再裁掉髋部，查看胸口估计怎样改变。 |
-| 5 | Live2D 小贝 | 摄像头捕捉眨眼，镜像开关决定接收信号的眼睛。大厅的左右张望由角色自身的动作进度驱动。 |
-| 6 | 索尼 3D 对手 | 跟一颗普通豆依次看选目标、挥击定格、双掌投影和原引擎判分。 |
-| 7 | 真人房间 | 依次看房间码、准备校准、共同开赛和本地比分。两块赛场由相同种子初始化。 |
-| 8 | 卡路里与食物 | 改变玩法、体重或时长，对比三种等热量食物的份量。 |
-| 9 | 冲线 | 展开原二维码或切换到实机。 |
+| 1–2 | 摄像头能让运动馆里的哪些角色动起来？ | 原版开场与项目功能赛道。 |
+| 3 | 一帧画面怎样变成 33 个点？ | 从教学画面切换到骨架、选取左腕，再镜像画面和赛场坐标。 |
+| 4–5 | 为什么挥球取掌心、闪避取胸口？ | 遮住指尖或手腕；挥臂、下蹲、裁掉髋部；比较控制点。 |
+| 6 | Live2D 立绘怎样跟着玩家动？ | 转头、半眨眼、张嘴，用原项目表情函数及原模型定格对照输入和输出。 |
+| 7 | 索尼 3D 对手怎样吃到一颗豆？ | 选豆、挥击、投影双掌，再由原挥球引擎判分。 |
+| 8 | 小贝怎样听懂一句话，再开口回答？ | 沿一次预设提问追踪语音识别、回复和播放，试听游戏原声或静音拖动声波看嘴型。 |
+| 9 | 一局运动相当于几颗草莓？ | 改变玩法、时长和体重，同时观察千卡、等热量食物份量和刻度条。 |
+| 10 | 轮到谁上场？ | 原版冲线与二维码，接入实机。 |
 
-课堂图例使用预设输入。小贝的眨眼和张望定格由原 Live2D 模型渲染。3D 对手使用原 Sports RAYNOS-chan 的姿态定格及同帧投影点；豆阵是为课堂设置的示例，结果由原挥球引擎计算。房间页是离线协议演示，示例比分为教学设定。热量使用原项目的估计函数和食物份量数据。[原项目快照](https://github.com/xxx-hhhhhh/BeanMotion/tree/2f22d979d818c611c173b9a603e52278de2b8945)
+图解使用预设输入。第 3 页以示意图解释模型输出，坐标转换调用原函数。小贝的转头、眼皮及嘴型由原 Live2D 模型渲染；语音页采用项目收录的时长问答录音，响度曲线从这段录音取样，嘴型以五档开度表示。课件的静态回放可离线使用；原游戏的在线识别与生成另有服务接口。房间联机留在功能赛道和备课实验。[原项目源码](https://github.com/xxx-hhhhhh/BeanMotion/tree/2f22d979d818c611c173b9a603e52278de2b8945) · [MediaPipe 人体姿态模型](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) · [Live2D 网格说明](https://docs.live2d.com/en/cubism-editor-manual/artmesh/)
 
-[新版全套预览](output/playwright/features-overview.jpg) · [上一版九页课](https://github.com/JmCake/BeanMotion-Classroom/tree/preview/vision-modules) · [七页视觉课](https://github.com/JmCake/BeanMotion-Classroom/tree/preview/computer-vision) · [最初正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main) · [详细备课实验](lab.html)
+[十页画面总览](output/playwright/vision-story.jpg) · [上一版九页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/43a0b6e52dbfcff55b224a27cf47c359dc5e0ac7) · [原正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main) · [详细备课实验](lab.html)
 
 ## 后续补实机图
 
@@ -25,9 +25,9 @@
 
 课堂展示由 GitHub Pages 托管，HTML、样式、图片和交互脚本都在浏览器中运行。[打开已发布的课件](https://jmcake.github.io/BeanMotion-Classroom/)
 
-仓库的 Pages 发布源为 `main` 分支的根目录。九页特色试讲版在 `preview/feature-lab`；定稿后将该版本合入 `main`，GitHub Pages 就会自动更新同一个课件网址。[GitHub Pages 发布源说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+仓库的 Pages 发布源为 `main` 分支的根目录。十页视觉课试讲版在 `preview/feature-lab`；定稿后将该版本合入 `main`，GitHub Pages 就会自动更新同一个课件网址。[GitHub Pages 发布源说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-末页按钮和二维码使用独立的游戏入口。第 7 页的房间码、校准和比分是浏览器内的离线图解，讲的是原游戏联机版的 WebSocket 协议。
+末页按钮和二维码使用独立的游戏入口。语音页在本地播放游戏原声，点击课件链接即可展示。
 
 ## 演示工具
 
