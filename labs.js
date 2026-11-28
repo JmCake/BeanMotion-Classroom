@@ -1,24 +1,4 @@
 'use strict';
-
-// Classroom controls supply deterministic input frames. The game modules perform the judgments.
-const rules = GameRules;
-function startMode(Mode, width=1280, height=720, seed=55) {
-  const mode = new Mode();
-  const bounds = rules.createDefaultBounds(width,height);
-  const events = [];
-  const audio = new rules.SoundEngine();
-  audio.configure(false,0);
-  mode.init({difficulty:'normal',durationSec:60,bounds,rng:new rules.SeededRng(seed),
-    effects:new rules.EffectsManager(),audio,onEvent:event=>events.push(event)});
-  return {mode,bounds,events};
-}
-function selectExperiment(attribute, handler) {
-  const selector='[data-'+attribute+']';
-  $$(selector).forEach((button,i)=>button.addEventListener('click',()=>{
-    pressed(selector,i);handler(i);chime();
-  }));
-}
-
 let cameraFormat=0;
 function projectPoint() {
   const videoWidth=cameraFormat?1280:640, videoHeight=cameraFormat?720:480;
@@ -66,6 +46,12 @@ function runSwing() {
   $('#gap-line').setAttribute('d','M'+(350-offset)+' 68v-11h'+gap+'v11');
   $('#gap-output').textContent=current.distance.toFixed(3);
   $('#gap-label').textContent='d = '+current.distance.toFixed(3);
+  // Show the settled visual state of a held pose, using the original presentation filter.
+  const visualizer = new ClubRules.SwingPresentation();
+  let visual;
+  for (let t=0; t<=600; t+=20) visual=visualizer.sample({...frame,timestampMs:t});
+  $('#gate-actor').setAttribute('opacity',visual.alpha);
+  $('#gate-visual').textContent = current.together ? '角色跟随 · 正常亮度' : '角色仍跟随 · 逐渐变淡';
   $('#gate-score').textContent=score?'+'+score:'0';
   $('#gate-result').textContent=current.together?'合拢成立，进入碰撞判定':'双手分开，跳过碰撞';
   $('#gate-reason').textContent=previouslyTogether?'上一帧已合拢，掌距不超过 0.240 就维持合拢。这颗普通豆与中点重合。':'上一帧分开，掌距必须降到 0.232 或以下才算合拢。中点与豆相交只是其中一个条件。';
@@ -93,58 +79,110 @@ function runSequence(variant) {
     if(t!==null)candidates.push({t,number:bean.num,hand:hand.label});
   }
   candidates.sort((a,b)=>a.t-b.t);
+  const chart=$('#queue-tracks');chart.replaceChildren();
+  hands.forEach((hand,i)=>{
+    const y=27+i*42;
+    svgElement('text',{x:15,y:y+6,fill:palette[1],'font-size':18},chart,hand.label);
+    svgElement('path',{d:'M80 '+y+'H665',stroke:'#8799ad','stroke-width':2,'stroke-dasharray':'6 5'},chart);
+    for(const hit of candidates.filter(hit=>hit.hand===hand.label)){
+      const x=80+585*hit.t;
+      svgElement('circle',{cx:x,cy:y,r:13,fill:i?palette[2]:palette[0]},chart);
+      svgElement('text',{x,y:y+6,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#18243c'},chart,hit.number);
+    }
+  });
   mode.update(.016,.032,frame(900,32));
+  const finalScore=mode.getSnapshot().score, finalNumber=mode.getExpectedNumber();
   const remaining=events.filter(event=>['BEAN_EATEN','WRONG_TOUCH'].includes(event.type));
   const rows=$('#queue-rows');rows.replaceChildren();
+  let runningScore=0, nextNumber=1;
+  const steps=[{score:0,next:1}];
   for(const hit of candidates){
     const index=remaining.findIndex(event=>event.label==='数字 '+hit.number||event.label==='误触 '+hit.number);
     const event=index<0?null:remaining.splice(index,1)[0];
+    if(event?.type==='BEAN_EATEN') nextNumber++;
+    runningScore+=event?.scoreDelta??0;
+    steps.push({score:runningScore,next:nextNumber});
     const effect=event?(event.type==='WRONG_TOUCH'?'误触 · 豆仍在场上':'命中 · +'+event.scoreDelta+' 分'):'已吃掉 · 跳过';
     const row=document.createElement('div');row.className='queue-row';
     row.innerHTML='<time>t = '+hit.t.toFixed(2)+'</time><b>'+hit.hand+'</b><span class="number-bean">'+hit.number+'</span><span>'+effect+'</span>';rows.append(row);
   }
-  $('#seq-score').textContent='+'+mode.getSnapshot().score;
-  $('#seq-next').textContent='接下来等待数字 '+mode.getExpectedNumber();
-  $('#seq-detail').textContent=[
+  const conclusion=[
     '右手先碰到 1，推进期待值；稍后左手碰到 2 时，条件也成立。',
     '先碰到 2 时还在等 1。随后吃到 1，本帧已经处理过的误触不会倒回重算。',
     '第一条候选把 1 标为 eaten。第二条候选指向同一颗豆，不能再领取一次分数。'
   ][variant];
+  function showContact(step){
+    const finished=step===candidates.length;
+    const state=finished?{score:finalScore,next:finalNumber}:steps[step];
+    $('#seq-score').textContent='+'+state.score;
+    $('#seq-next').textContent='接下来等待数字 '+state.next;
+    $('#seq-detail').textContent=finished?conclusion:step?'第一次接触已处理。下一次接触时，引擎会使用更新后的号码。':'看两行的圆点，从左到右读。这一帧结束时，分数会是多少？';
+    $('#seq-status').textContent='已处理 '+step+' / '+candidates.length+' 次接触';
+    Array.from(rows.children).forEach((row,i)=>{
+      row.classList.toggle('pending',i>=step);
+      row.lastElementChild.textContent=i<step?row.dataset.verdict:'等待处理';
+    });
+    const button=$('#seq-step');
+    button.textContent=finished?'重新推演':step?'处理下一次接触':'处理第一次接触';
+    button.onclick=()=>showContact(finished?0:step+1);
+  }
+  for(const row of rows.children) row.dataset.verdict=row.lastElementChild.textContent;
+  showContact(0);
   mode.dispose();
 }
-selectExperiment('sequence',runSequence);runSequence(0);
+selectExperiment('sequence',runSequence);pressed('[data-sequence]',1);runSequence(1);
 
 function dodgeRecording(variant) {
-  const {mode,events}=startMode(rules.DodgeMode);
+  const {mode,bounds,events}=startMode(rules.DodgeMode);
   const startingScore=variant===2?2:10;
   const gems=Array.from({length:startingScore/2},(_,i)=>({id:'seed'+i,x:640,y:360,vx:0,radius:21,kind:'gem',eaten:false}));
   const frame=(step,y)=>rules.buildMockTrackingFrame({timestampMs:step*1000/60,chest:{x:640,y}});
   mode.injectEntitiesForTest(gems,[]);mode.update(1/60,0,frame(0,360));
   const hazard={id:'classroom-pass',side:'right',phase:'warning',warningElapsedSec:0,x:1000,y:360,vx:-900,radius:27,hitTriggered:false,dodgeRewarded:false};
+  const bodyRadius=rules.DODGE_CONFIG.characterRadiusBase*bounds.bodyScale*rules.DIFFICULTY_MULTIPLIERS.normal.radiusScale;
+  const hitRadius=.86*(bodyRadius+hazard.radius);
   mode.injectEntitiesForTest([],[hazard]);events.length=0;
   const recording=[];
   for(let step=0;step<=104;step++){
     const seconds=step/60, chestY=360+(variant===0?140*Math.max(0,Math.min(1,(seconds-.62)/.36)):0);
     if(step)mode.update(1/60,seconds,frame(step,chestY));
     const decision=events.find(e=>e.type==='MISSILE_HIT'||e.type==='DODGE_SUCCESS');
-    recording.push({seconds,chestY,x:hazard.x,phase:hazard.phase,score:mode.getSnapshot().score,decision});
+    recording.push({seconds,chestY,hitRadius,x:hazard.x,phase:hazard.phase,score:mode.getSnapshot().score,decision});
   }
   mode.dispose();return recording;
 }
 const dodgeTakes=[0,1,2].map(dodgeRecording);
-let take=0, hazardRAF=0;
+let take=0, hazardRAF=0, relativeView=false;
 function drawHazard(){
-  const sample=dodgeTakes[take][Number($('#hazard-frame').value)];
+  const frameIndex=Number($('#hazard-frame').value);
+  const frames=dodgeTakes[take];
+  const sample=frames[frameIndex];
   const initial=take===2?2:10, hit=sample.decision?.type==='MISSILE_HIT';
   $('#hazard-clock').textContent='起始 '+initial+' 分 · 60 帧/秒';
-  $('#dodge-body').setAttribute('transform','translate(640 '+sample.chestY+')');
-  $('#dodge-object').setAttribute('transform','translate('+sample.x+' 360)');
+  const originShift = relativeView ? 640-sample.x : 0;
+  $('#dodge-body').setAttribute('transform','translate('+(640+originShift)+' '+sample.chestY+')');
+  $('#dodge-rail').style.visibility=relativeView?'hidden':'visible';
+  const showRelative=relativeView && sample.phase!=='warning';
+  $('#relative-diagram').style.visibility=showRelative?'visible':'hidden';
+  if(showRelative){
+    $('#relative-hit-zone').setAttribute('r',sample.hitRadius);
+    const tail=frames.slice(Math.max(0,frameIndex-14),frameIndex+1);
+    $('#relative-tail').setAttribute('d',tail.map((frame,i)=>(i?'L':'M')+(1280-frame.x)+' '+frame.chestY).join(' '));
+  }
+  $('#dodge-object').setAttribute('transform','translate('+(sample.x+originShift)+' 360)');
   $('#dodge-object').style.visibility=sample.phase==='warning'?'hidden':'visible';
-  $('#hazard-label').textContent=sample.phase==='warning'?'！ 轨道预警':sample.decision?(hit?'受击':'成功越过'):'水平飞行 ←';
+  $('#hazard-label').textContent=relativeView && sample.phase!=='warning' ? '炮弹参照系 · 中心固定' : sample.phase==='warning'?'！ 轨道预警':sample.decision?(hit?'受击':'成功越过'):'水平飞行 ←';
   $('#hazard-time').textContent=sample.seconds.toFixed(2)+' s';$('#hazard-score').textContent=sample.score;
   $('#hazard-title').textContent=sample.decision?(hit?'受到碰撞，开启 1 秒保护':'越过胸口，奖励一次'):(sample.phase==='warning'?'预警阶段，保持原分':'炮弹在途，等待判定');
   $('#hazard-detail').textContent=sample.decision?(hit?'MISSILE_HIT：本次实际变化 '+sample.decision.scoreDelta+' 分。扣分下限为 0，同一炮弹不能重复扣分。':'DODGE_SUCCESS：胸口追踪有效，炮弹越过安全距离且未命中，奖励 +10 分。'):'预警持续约 1 秒。发射后比较胸口和炮弹的相对轨迹，按首次接触或安全越过的结果结算。';
 }
+$('#relative-toggle').addEventListener('click',()=>{
+  relativeView=!relativeView;
+  $('#relative-toggle').setAttribute('aria-pressed',String(relativeView));
+  $('#relative-toggle').textContent=relativeView?'切回舞台视角':'切到炮弹参照系';
+  $('#relative-help').textContent=relativeView?'炮弹固定在中心。青线是胸口轨迹，进入粉圈即碰撞。':'舞台视角：炮弹与胸口都在动。换个参照系，看同一次碰撞。';
+  drawHazard();
+});
 selectExperiment('dodge',i=>{cancelAnimationFrame(hazardRAF);take=i;drawHazard();});
 $('#hazard-frame').addEventListener('input',()=>{cancelAnimationFrame(hazardRAF);drawHazard();});
 $('#hazard-play').addEventListener('click',()=>{
@@ -197,27 +235,3 @@ function plotSpawn(){
 selectExperiment('spawn',i=>{spawnMode=i;plotSpawn();});
 $('#change-seed').addEventListener('click',()=>{seedIndex=(seedIndex+1)%seeds.length;plotSpawn();chime();});
 plotSpawn();
-
-function showCode(index=0) {
-  if(!sourcePages[page])return;
-  const entries=sourcePages[page],entry=entries[index];
-  if(!panel.open)panelOpener=document.activeElement;
-  panelKind='code';$('#panel-tag').textContent='SOURCE READER / '+commit.slice(0,7);
-  $('#panel-title').textContent=slides[page].dataset.name;
-  const body=$('#panel-body');
-  body.innerHTML='<div class="tabs code-tabs" aria-label="选择源码片段"></div><div class="code-file"></div><pre class="code-block"></pre><p class="code-explain"></p>';
-  entries.forEach((e,i)=>{
-    const button=document.createElement('button');button.textContent=e.name;button.setAttribute('aria-pressed',String(i===index));
-    button.onclick=()=>{showCode(i);$('.code-tabs button[aria-pressed=true]').focus();};$('.code-tabs',body).append(button);
-  });
-  const link=document.createElement('a');
-  link.href=repo+'/blob/'+commit+'/'+entry.file+'#L'+entry.start;link.textContent=entry.file+' ↗';link.target='_blank';link.rel='noopener noreferrer';
-  $('.code-file',body).append(link);
-  entry.code.split('\n').forEach((line,i)=>{
-    const row=document.createElement('div'),number=document.createElement('span'),code=document.createElement('code');
-    number.textContent=String(entry.start+i);code.textContent=line||' ';row.append(number,code);$('.code-block',body).append(row);
-  });
-  $('.code-explain',body).textContent=entry.explanation;
-  if(!panel.open){panel.showModal();$('.dialog-head button').focus();cancelAnimationFrame(poseRAF);}
-}
-actions.code=()=>showCode();

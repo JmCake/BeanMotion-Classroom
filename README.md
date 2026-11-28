@@ -1,63 +1,53 @@
-# BeanMotion 互动课堂 · 玩法与项目功能
+# BeanMotion 互动课堂
 
-用 Chrome 或 Edge 打开 [index.html](index.html)。17 页，16:9 投影，完整讲解约 15–17 分钟，最后进入实机。换电脑时请复制整个 `classroom-tech` 目录。课堂交互、角色画面、原声、讲稿和 34 段源码摘录均可断网使用。
+用 Chrome 或 Edge 打开 [六页课堂课件](index.html)。建议用 3–4 分钟讲完，再进入实机。课堂围绕同一次挥手，只讲三个问题。
 
-## 从 GitHub 部署到腾讯云
+| 页码 | 投影内容 |
+| --- | --- |
+| 1–2 | 从开场海报走进六站功能赛道。点选站点，在本页了解项目。 |
+| 3 | **游戏怎么知道手在哪里？** 拖动骨架的双手，看运动豆跟随双掌中点。 |
+| 4 | **两帧之间经过一颗豆，能吃到吗？** 先猜，再慢放这一次挥手。 |
+| 5 | **小贝怎么知道你吃到了豆？** 把上一页产生的命中消息交给小贝，看她的反应。 |
+| 6 | 运动豆冲线。点击“打开实机演示”，或用“扫码进入”出示二维码。 |
 
-以下命令在腾讯云服务器的 SSH 终端运行，示例环境为 Ubuntu / Debian 和默认 Nginx 站点。课件随 `main` 分支更新，最后一页点“打开实机演示”进入原游戏，点“扫码进入”可投影二维码。
+投影中的骨架是教学示意。碰撞实验使用两次预设手位调用原游戏的挥球引擎，随后将它实际发出的普通豆事件送入原欢呼规则。课件主体、素材、讲稿和源码摘录都可离线使用。实机入口需要联网。
 
-### 首次配置只读密钥
+[六页画面预览](output/playwright/brief-overview.jpg) · [备课用的详细实验](lab.html) · [原版课件分支](https://github.com/JmCake/BeanMotion-Classroom/tree/main)
 
-```bash
-sudo apt-get update && sudo apt-get install -y git nginx rsync openssh-client
-mkdir -p -m 700 ~/.ssh
-test -f ~/.ssh/beanmotion_github || ssh-keygen -t ed25519 -f ~/.ssh/beanmotion_github -N '' -C beanmotion-tencent
-cat ~/.ssh/beanmotion_github.pub
-```
+## 从 GitHub 发布试讲版
 
-复制最后一行打印的完整公钥。在仓库的 Deploy keys 页面点 **Add deploy key**，标题填 `tencent-beanmotion`，粘贴公钥，保留默认只读权限。[打开本仓库的 Deploy keys](https://github.com/JmCake/BeanMotion-Classroom/settings/keys) · [GitHub 部署密钥说明](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys)
-
-### 克隆与首次发布
+已有只读部署密钥的服务器可直接执行下面的命令。使用独立的工作目录和网址，可同时访问正式版和试讲版。
 
 ```bash
 git clone -c core.sshCommand="ssh -i $HOME/.ssh/beanmotion_github -o IdentitiesOnly=yes" \
-  --branch main git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Classroom"
-cd "$HOME/BeanMotion-Classroom"
-sudo systemctl enable --now nginx
-bash deploy/publish.sh
-curl -fsSI http://127.0.0.1/beanmotion/
+  --branch preview/principles git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Principles"
+cd "$HOME/BeanMotion-Principles"
+bash deploy/publish.sh /var/www/html/beanmotion-principles
 ```
 
-默认发布到 `/var/www/html/beanmotion/`，浏览器打开 `http://服务器公网IP/beanmotion/`。宝塔或已有域名站点可指定该站点的子目录，例如 `bash deploy/publish.sh /www/wwwroot/example.com/beanmotion`，并使用已有域名访问。脚本将网页、脚本、样式与美术素材同步到指定目录，Git 工作副本保存在用户主目录。
+默认 Nginx 静态站点可直接访问 `/beanmotion-principles/`。如果该站点把 `/` 代理给 Express，在**实际接收课堂域名或 IP 的现有 `server` 块**中加入下面这一段，使 Nginx 直接提供这个子目录。
 
-### 以后更新
+```nginx
+location ^~ /beanmotion-principles/ {
+    root /var/www/html;
+    index index.html;
+    try_files $uri $uri/ =404;
+}
+```
+
+改过 Nginx 配置后执行 `sudo nginx -t && sudo systemctl reload nginx`。在浏览器用上课时的域名或 IP 打开 `/beanmotion-principles/`。如果通过域名区分站点，检查时也要使用这个域名。
+
+后续拉取并发布试讲版更新：
 
 ```bash
-cd "$HOME/BeanMotion-Classroom" && git pull --ff-only && bash deploy/publish.sh
+cd "$HOME/BeanMotion-Principles" && git pull --ff-only && bash deploy/publish.sh /var/www/html/beanmotion-principles
 ```
-
-自定义目录时，在更新命令末尾也填上首次使用的发布路径。腾讯云轻量实例在防火墙中允许课堂访问来源的 TCP 80；CVM 使用安全组入站规则。已有 HTTPS 站点使用 TCP 443。[腾讯云轻量实例防火墙](https://cloud.tencent.com/document/product/1207/44577/) · [腾讯云 CVM 安全组](https://cloud.tencent.com/document/faq/215/30106)
-
-## 展示顺序
-
-| 页码 | 课堂内容 | 可以怎么讲 |
-| --- | --- | --- |
-| 1–2 | 开场与运动馆功能全景 | 点六个功能站，在第二页原地讲清体感挑战、两类对手、小贝、录像、奖励和热量。 |
-| 3–5 | 从摄像头到玩法控制点 | 切换架构节点、画幅和镜像，观察双掌与胸口如何映射到画面。 |
-| 6–9 | 挥球、顺序、闪避怎样判分 | 比较上一帧是否合拢、两帧之间的碰撞、两只手的命中顺序和炮弹越过胸口的时机。 |
-| 10–11 | 目标生成与高光回放 | 切换随机种子复现阵型，把手选十秒与程序选出的窗口对比。 |
-| 12 | 赛后奖励 | 固定 120 分与 20 连击，比较正式完赛、提前结束和鼠标练习的实际发奖结果。 |
-| 13 | 热量换算 | 调整玩法、有效运动时长及示例体重，把热量分别换算成冰淇淋、草莓、香蕉。 |
-| 14 | 真人联机 PK | 看六位房间码、公共随机种子、同步开赛时间和比分消息怎样连接两位玩家。 |
-| 15 | 3D 运动对手 | 切换 Sports RAYNOS-chan 的实机动作定格，显示或隐藏同时刻的双掌与胸口坐标。 |
-| 16 | Live2D 小贝 | 触发三类游戏事件，看原版欢呼动作与气泡，点击试听项目自带的 Stella 台词。 |
-| 17 | 实机接力 | 展示三只运动豆冲线的收尾插画。点“扫码进入”投影海报，按 Esc 收起；点“打开实机演示”在电脑上进入游戏。 |
 
 ## 演示工具
 
 左右方向键或 Page Up / Page Down 翻页。焦点落在滑块时，左右箭头微调数值。M 打开页面目录，N 打开本页讲稿，C 打开技术页对应源码，F 全屏，T 开始或暂停计时，S 切换音效，Esc 关闭面板。按 N 后可把独立演讲窗移动到讲者屏幕。
 
-第二页的站点只更新功能介绍。要跳页，请使用顶栏目录、底部进度豆或左右箭头。第 16 页的原声由讲者手动触发，离开该页即停止播放。
+第二页的站点只更新功能介绍。要跳页，请使用顶栏目录、底部进度豆或左右箭头。打开备课实验可另看滤波、双人对战、3D 骨骼投影、奖励账本和食物换算。
 
 ## 源码与素材
 
@@ -66,4 +56,4 @@ cd "$HOME/BeanMotion-Classroom" && git pull --ff-only && bash deploy/publish.sh
 - 小贝使用虹色真央（Mao），角色素材 © Live2D。课件收录项目原声、实机形象以及用原模型和 `cheerPose` 渲染的离线动作片段。本作品的角色在运用株式会社Live2D的著作物素材样本时依据了株式会社Live2D规定的协议。本作品完全根据制作者的自我裁量制作而成。[Live2D 模型条款](https://www.live2d.com/zh-CHS/learn/sample/model-terms/)
 - 运动豆插画与三种食物图均来自游戏美术资源。食物图使用 Microsoft Fluent Emoji。[食物图许可证](assets/food/LICENSE.txt) · [Barlow 字体许可证](assets/Barlow-OFL.txt)
 
-[查看 17 页缩略图](output/playwright/overview.jpg)
+[查看备课实验缩略图](output/playwright/overview.jpg)

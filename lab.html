@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f4ec">
+  <title>BeanMotion 体感技术原理 · 互动课堂</title>
+  <link rel="icon" href="assets/welcome.webp">
+  <link rel="stylesheet" href="classroom.css">
+  <script defer src="assets/game-kernels.js"></script>
+  <script defer src="assets/source-excerpts.js"></script>
+  <link rel="stylesheet" href="labs.css">
+  <link rel="stylesheet" href="features.css">
+  <script defer src="assets/club-rules.js"></script>
+  <script defer src="lessons.js"></script>
+  <script defer src="present.js"></script>
+  <script defer src="club-map.js"></script>
+  <script defer src="classroom.js"></script>
+  <script defer src="labs.js"></script>
+  <script defer src="features.js"></script>
+  <script defer src="principles.js"></script>
+  <link rel="stylesheet" href="principles.css">
+</head>
+<body>
+<div id="viewport"><div id="deck">
+  <header class="mast">
+    <div class="brand"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5C5 2.5 3 6 3 12c0 5 4 9 9 9s9-4 9-9c0-6-3-9.5-9-9.5Z" fill="white"/><g fill="#18243c"><circle cx="9" cy="11" r="1.2"/><circle cx="15" cy="11" r="1.2"/></g><path d="M9 15Q12 18 15 15" stroke="#18243c" stroke-width="1.5" fill="none"/></svg></span><span>Bean<i>Motion</i></span></div>
+    <span class="edition">体感技术原理</span>
+    <nav class="tools" aria-label="演示工具">
+      <button data-action="code" title="查看本页源码 (C)" aria-label="查看本页源码 (C)" hidden><span class="code-bracket" aria-hidden="true">&lt;/&gt;</span><b>源码</b></button>
+      <button data-action="map" title="页面目录 (M)" aria-label="页面目录 (M)"><i data-icon="map"></i><b>页面目录</b></button>
+      <span class="tool-divider"></span>
+      <button id="timer" data-action="timer" title="开始或暂停计时 (T)" aria-label="开始计时 (T)" aria-pressed="false"><i data-icon="clock"></i><span>00:00</span></button>
+      <button data-action="sound" title="开启音效 (S)" aria-label="开启音效 (S)" aria-pressed="false"><i data-icon="mute"></i></button>
+      <button data-action="notes" title="演讲者备注 (N)" aria-label="演讲者备注 (N)"><i data-icon="notes"></i></button>
+      <button data-action="full" title="全屏 (F)" aria-label="全屏 (F)" aria-pressed="false"><i data-icon="full"></i></button>
+    </nav>
+  </header>
+  <main id="pages">
+    <section class="slide cover" data-name="开场海报">
+      <div class="hero-copy">
+        <div class="kicker"><span></span> ENGINE LAB <em>/</em> 体感技术原理</div>
+        <h1 class="cover-type"><span>MOTION</span><span>ENGINE<span class="period">.</span></span></h1>
+        <h2>摄像头怎样读懂一次挥手？</h2>
+        <p>从带噪声的坐标，到可靠的碰撞判定与赛后反馈。</p>
+        <div class="cover-action"><button class="primary" data-go="1"><i data-icon="play"></i> 开始展示</button><small>或按 <kbd>→</kbd> 翻页</small></div>
+      </div>
+      <div class="cover-art" aria-label="原版挥球角色运动海报">
+        <div class="card-echo"></div>
+        <div class="sport-card">
+          <div class="card-head"><span><b class="status-dot"></b> MOTION CLUB</span><span>BM—02</span></div>
+          <div class="sport-field"><div class="speedlines"></div><span class="ghost-01">02</span><img src="assets/swing.webp" alt="原版挥球角色扫过豆阵" class="hero-bean"></div>
+          <div class="card-foot"><span>SWING TEAM</span><b class="checker"></b></div>
+        </div>
+        <div class="burst cover-burst" aria-hidden="true"><b>HIT!</b></div>
+        <span class="spark cover-spark" aria-hidden="true">✦</span>
+      </div>
+    </section>
+    <section class="slide map-slide" data-name="项目功能全景" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> CLUB GUIDE <em>/</em> 项目功能全景</div><h2>BeanMotion 运动馆里有什么<span class="pink-ink">？</span></h2></div>
+      <div class="route-board club-map"><svg class="route-art" viewBox="0 0 1320 300" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1380"/><path class="route-road" d="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1380"/><path class="route-lane" d="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1380"/><g><image href="assets/swing-run.webp" x="-22" y="-35" width="48" height="48"/><animateMotion id="route-run" begin="indefinite" dur="2.7s" fill="freeze" path="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1295"/></g></svg>
+        <div class="club-stations" role="group" aria-label="选择功能，在本页查看介绍"><button class="station" data-feature="0" aria-controls="feature-detail" aria-pressed="true" style="left:8%;top:141px"><span class="station-pin">01</span><b>体感挑战</b><small>挥球 · 顺序 · 闪避</small></button><button class="station" data-feature="1" aria-controls="feature-detail" aria-pressed="false" style="left:23%;top:57px"><span class="station-pin">02</span><b>对战擂台</b><small>双人联机 · 3D 对手</small></button><button class="station" data-feature="2" aria-controls="feature-detail" aria-pressed="false" style="left:40%;top:158px"><span class="station-pin">03</span><b>小贝陪玩</b><small>Live2D 数字人</small></button><button class="station" data-feature="3" aria-controls="feature-detail" aria-pressed="false" style="left:57%;top:56px"><span class="station-pin">04</span><b>比赛回放</b><small>录像 · 十秒高光</small></button><button class="station" data-feature="4" aria-controls="feature-detail" aria-pressed="false" style="left:74%;top:158px"><span class="station-pin">05</span><b>成长奖励</b><small>经验 · 能量豆 · 卡钻</small></button><button class="station" data-feature="5" aria-controls="feature-detail" aria-pressed="false" style="left:90%;top:59px"><span class="station-pin">06</span><b>热量换算</b><small>运动消耗 · 食物份量</small></button></div></div>
+      <div id="feature-detail" class="feature-detail" aria-live="polite"><img id="feature-art" src="assets/swing-run.webp" alt=""><div><h3 id="feature-title"></h3><p id="feature-copy"></p></div><small>点选功能<br>原地查看</small></div>
+    </section>
+    <section class="slide architecture" data-name="系统架构" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> SYSTEM BLUEPRINT <em>/</em> 系统架构</div><h2>屏幕刷了两次，姿态也要算两次吗<span class="cyan-ink">？</span></h2></div>
+      <div class="blueprint"><div class="blueprint-head"><span><b class="status-dot"></b> 浏览器本地</span><span>TypeScript 开发　/　Vite 构建　/　React 界面</span></div>
+        <div class="nodes" aria-label="选择系统节点"></div>
+        <div class="node-detail" aria-live="polite"><div><span class="micro" id="node-layer"></span><h3 id="node-title"></h3></div><div><p id="node-desc"></p><code id="node-file"></code></div></div>
+      </div><div class="clock-strip"><div class="clock-intro"><h3>两条时间轴</h3><p>假设摄像头 30 fps、画面 60 Hz。点一个刷新时刻。</p></div><div class="clock-matrix"><b>时间（ms）</b><div id="clock-ticks"></div><b>新视频帧</b><div id="clock-cam"></div><b>游戏读取</b><div id="clock-game"></div></div></div><p class="clock-readout" id="clock-readout" aria-live="polite"></p>
+    </section>
+    <section class="slide coord-lab" data-name="画面与坐标" hidden>
+      <div class="kicker"><span></span> VISION / 01 <em>/</em> 坐标映射</div>
+      <div class="coord-layout">
+        <div class="lab-copy"><h2>镜像之后，手掌<br>还对得准吗<span class="pink-ink">？</span></h2>
+          <p>同一个手位要画两遍：一次随摄像头画面铺满舞台，一次由关键点坐标算出。两者采用同一套裁剪与镜像，标记才能贴在手上。</p>
+          <div class="tabs" aria-label="摄像头画幅"><button data-camera="0" aria-pressed="true">4:3 摄像头</button><button data-camera="1" aria-pressed="false">16:9 摄像头</button></div>
+          <label class="mirror-switch"><input type="checkbox" id="mirror" checked> 水平镜像</label>
+          <code class="source-line">computeCoverRect → mapNormalizedVideoToCanvas</code>
+        </div>
+        <div class="projection"><div class="scope-head"><span><b class="status-dot"></b> 舞台投影</span><span>1280 × 720</span></div>
+          <svg id="projection" viewBox="0 0 1280 720" role="img" aria-label="原始机位图案和同一坐标变换后的手掌标记">
+            <defs><pattern id="camera-grid" width="84" height="84" patternUnits="userSpaceOnUse"><path d="M84 0H0V84" fill="none" stroke="#33506b" stroke-width="3"/></pattern></defs>
+            <g id="raw-scene"><rect width="1280" height="960" fill="url(#camera-grid)"/><path d="M55 0V960" stroke="#79dfe2" stroke-width="18"/><path d="M1225 0V960" stroke="#ff74a4" stroke-width="18"/><g id="raw-landmark"><circle r="21" fill="#ffcf31"/><circle r="7" fill="#18243c"/></g></g>
+            <g id="projected-mark"><path d="M-44 -21v-22h22m44 0h22v22m0 42v22h-22m-44 0h-22v-22" fill="none" stroke="#ff74a4" stroke-width="6"/><text y="90" text-anchor="middle" fill="white" font-size="35" font-weight="bold">手掌</text></g>
+          </svg>
+          <div class="coord-readout"><span id="source-point"></span><b>→</b><span id="stage-point"></span></div>
+          <div class="scrub"><label for="source-x">原图横坐标</label><input id="source-x" type="range" min="10" max="90" value="25"><output id="source-percent"></output></div>
+        </div>
+      </div><p class="lab-caption" id="crop-explain"></p>
+    </section>
+    <section class="slide skeleton-slide" data-name="控制点与自适应滤波" hidden>
+      <div class="pose-views tabs" aria-label="选择信号实验"><button data-poseview="0" aria-pressed="true">轨迹滤波</button><button data-poseview="1" aria-pressed="false">骨架控制点</button></div>
+      <div class="filter-pane"><div class="filter-copy"><div class="kicker"><span></span> SIGNAL LAB <em>/</em> 自适应滤波</div><h2>手停稳时要平滑，<br>快挥时要跟得上。</h2><p>One Euro 滤波器根据估计速度调整平滑强度。缓慢移动时抑制小幅抖动，加速时让新坐标更快影响输出。</p><div class="tabs" aria-label="选择滤波方法"><button data-filter="0" aria-pressed="true">随速度调整</button><button data-filter="1" aria-pressed="false">固定强平滑</button></div><div id="filter-reading" class="callout"></div></div>
+      <div class="signal-scope"><div class="scope-head"><span>双掌中点的横坐标</span><span>同一组教学样本 · 30 Hz</span></div><svg id="signal-plot" viewBox="0 0 610 270" role="img" aria-label="手停留、快速横移、再停稳时的原始坐标与滤波结果"></svg><div class="signal-legend"><span>┄ 原始采样</span><b>━ 滤波输出</b></div><div class="scrub"><label for="filter-frame">读一帧</label><input id="filter-frame" type="range" min="0" max="47" value="24"><output id="filter-time"></output></div></div></div>
+      <div class="anatomy-pane" hidden>
+      <div class="pose-copy"><div class="kicker"><span></span> POSE LAB <em>/</em> 姿态实验室</div><h2>角色应该<br>跟着哪里动<span class="pink-ink">？</span></h2>
+        <div class="tabs" aria-label="选择控制点"><button data-pose="0" aria-pressed="true">双手中点</button><button data-pose="1" aria-pressed="false">左右手掌</button><button data-pose="2" aria-pressed="false">胸口</button></div>
+        <h3 id="pose-title"></h3><p id="pose-text" aria-live="polite"></p>
+        <div class="pose-formula" id="pose-formula"></div>
+      </div>
+      <div class="pose-screen"><div class="scope-head"><span><b class="status-dot"></b> 姿态轨迹示意</span><button data-action="pose-play" aria-label="暂停骨骼动画"><i data-icon="pause"></i></button></div>
+        <svg id="skeleton" viewBox="0 0 570 422" role="img" aria-label="随动作变化的人体骨架和当前控制点"></svg>
+        <div class="scope-foot"><span><b class="legend-joint"></b> 姿态点</span><span><b class="legend-anchor"></b> 控制点</span><span id="pose-code">MIDPOINT</span></div>
+      </div></div>
+    </section>
+    <section class="slide gate-lab" data-name="挥球的计分门槛" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> SWING <em>/</em> 挥球模式</div><h2>手还在跟随，为什么计分会断开<span class="pink-ink">？</span></h2></div>
+      <div class="gate-layout"><div class="gate-board"><div class="experiment-head"><b>同一位置，两种合拢历史</b><span>SWING PAIR</span></div>
+        <svg id="gate-svg" viewBox="0 0 700 205" role="img" aria-label="两只手的距离与豆子位置"><path d="M50 118H650" stroke="#18243c40" stroke-width="2" stroke-dasharray="6 8"/><circle cx="350" cy="118" r="20" fill="#ffcf31" stroke="#18243c" stroke-width="4"/><path id="gap-line" fill="none" stroke="#18243c" stroke-width="3"/><text x="350" y="35" text-anchor="middle" id="gap-label"></text><g id="left-palm"><circle r="23"/><text y="7">L</text></g><g id="right-palm"><circle r="23"/><text y="7">R</text></g><image id="gate-actor" href="assets/swing-run.webp" x="319" y="82" width="62" height="62"/><text x="350" y="184" text-anchor="middle" id="gate-visual"></text></svg>
+        <div class="scrub"><label for="gap">归一化掌距</label><input type="range" id="gap" min="200" max="270" step="1" value="236"><output id="gap-output"></output></div>
+      </div><div class="gate-copy"><span class="micro">上一帧的状态</span><div class="tabs" aria-label="上一帧双手状态"><button data-history="0" aria-pressed="true">双手分开</button><button data-history="1" aria-pressed="false">已经合拢</button></div>
+        <div class="gate-verdict"><strong id="gate-score"></strong><div><small>本帧得分</small><h3 id="gate-result"></h3></div></div>
+        <p id="gate-reason" aria-live="polite"></p><code class="source-line">SwingPairStability.update → SwingMode.update</code></div></div>
+      <p class="lab-caption">保持掌距 <b>0.236</b>，切换上一帧。分开时清除旧轨迹；重新合掌从当前位置开始，避免跨过追踪空档误吃豆。</p>
+    </section>
+    <section class="slide collision" data-name="扫掠碰撞" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> FRAME LAB <em>/</em> 碰撞实验</div><h2>挥得太快，为什么还能吃到豆<span class="pink-ink">？</span></h2></div>
+      <div class="collision-layout"><div class="trajectory"><div class="experiment-head"><b>两帧之间</b><span>FRAME A → B</span></div>
+        <svg id="collision-plot" viewBox="0 0 750 232" role="img" aria-label="手从 A 点向 B 点越过圆豆的轨迹"></svg>
+        <div class="scrub"><button data-action="replay" aria-label="重播挥动"><i data-icon="replay"></i></button><label for="sweep">慢放</label><input type="range" id="sweep" min="0" max="100" value="100"><output id="sweep-t">t = 1.00</output></div>
+      </div><div class="verdict"><div class="tabs"><button data-test="0" aria-pressed="true">只看端点</button><button data-test="1" aria-pressed="false">沿途扫掠</button></div><div id="hit-flag"></div><h3 id="hit-title"></h3><p id="hit-desc" aria-live="polite"></p></div></div>
+      <p class="lab-caption"><i data-icon="bulb"></i> 顺序模式把同一帧的候选碰撞按首次接触时间 <b>t</b> 排序，再检查数字顺序。</p>
+    </section>
+    <section class="slide seq-lab" data-name="顺序模式的事件队列" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> SEQUENCE <em>/</em> 顺序模式</div><h2>同一帧里，两只手谁先碰到豆<span class="pink-ink">？</span></h2></div>
+      <div class="seq-controls"><div class="tabs" aria-label="选择本帧的触碰轨迹"><button data-sequence="0" aria-pressed="true">先碰 1，再碰 2</button><button data-sequence="1" aria-pressed="false">先碰 2，再碰 1</button><button data-sequence="2" aria-pressed="false">双手同碰 1</button></div><span>起始状态　Lv.1 · 等待数字 1</span></div>
+      <div class="seq-layout"><div class="seq-strip"><div class="experiment-head"><b>按接触时间 t 处理</b><span>同一帧 · t ∈ [0, 1]</span></div><svg id="queue-tracks" viewBox="0 0 700 105" role="img" aria-label="左右手在本帧的首次接触时刻"></svg><div id="queue-rows"></div></div>
+      <div class="seq-out"><span class="micro" id="seq-status"></span><strong id="seq-score"></strong><h3 id="seq-next"></h3><p id="seq-detail" aria-live="polite"></p><button class="lens-button" id="seq-step"></button></div></div>
+      <p class="lab-caption">同一帧里也有先后：先求两条手轨迹的首次接触时刻，再合并排序。按顺序更新“下一个号码”，并跳过已处理的豆。</p>
+    </section>
+    <section class="slide dodge-lab" data-name="闪避的相对运动" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> DODGE <em>/</em> 闪避模式</div><h2>炮弹擦身而过，哪一帧才算躲开<span class="cyan-ink">？</span></h2></div>
+      <div class="dodge-layout"><div class="hazard-board"><div class="experiment-head"><b>炮弹轨道与胸口控制点</b><span id="hazard-clock"></span></div>
+        <svg id="dodge-plot" viewBox="240 210 880 370" role="img" aria-label="固定横向轨道上的炮弹与胸口轨迹"><path id="dodge-rail" d="M240 360H1120" stroke="#ff74a4" stroke-width="4" stroke-dasharray="12 10"/><g id="relative-diagram"><circle id="relative-hit-zone" cx="640" cy="360" fill="#ff74a422" stroke="#ff74a4" stroke-width="3" stroke-dasharray="7 7"/><path id="relative-tail" fill="none" stroke="#79dfe2" stroke-width="5" stroke-linecap="round"/></g><g id="dodge-body"><image href="assets/dodge-run.webp" x="-63" y="-67" width="126" height="126"/><circle r="48" fill="none" stroke="white" stroke-width="3" stroke-dasharray="6 8"/><circle r="7" fill="#79dfe2" stroke="#18243c" stroke-width="2"/></g><g id="dodge-object"><rect x="-34" y="-16" width="68" height="32" rx="15" fill="#ff74a4" stroke="#fffefa" stroke-width="3"/><path d="M-15 -13v26m24-20 13 0m-13 14h13" stroke="#18243c" stroke-width="3"/></g><text id="hazard-label" x="270" y="265" fill="#fffefa" font-size="27" font-weight="bold"></text></svg>
+        <div class="scrub"><button id="hazard-play" aria-label="重播炮弹轨迹" title="重播炮弹轨迹"><i data-icon="replay"></i></button><label for="hazard-frame">时间</label><input id="hazard-frame" type="range" min="0" max="104" value="75"><output id="hazard-time"></output></div></div>
+        <div class="hazard-copy"><div class="tabs" aria-label="闪避实验输入"><button data-dodge="0" aria-pressed="true">下蹲</button><button data-dodge="1" aria-pressed="false">站定</button><button data-dodge="2" aria-pressed="false">低分受击</button></div><div class="hazard-total"><strong id="hazard-score"></strong><span>当前分数</span></div><h3 id="hazard-title"></h3><p id="hazard-detail" aria-live="polite"></p></div></div>
+      <p class="lab-caption"><button class="lens-button" id="relative-toggle" aria-pressed="false">切到炮弹参照系</button> <span id="relative-help">舞台视角：炮弹与胸口都在动。换个参照系，看同一次碰撞。</span></p>
+    </section>
+    <section class="slide spawn-lab" data-name="目标生成" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> LEVEL DESIGN <em>/</em> 目标生成</div><h2>豆子摆在哪里，由什么决定<span class="pink-ink">？</span></h2></div>
+      <div class="spawn-layout"><div class="spawn-board"><div class="scope-head"><span><b class="status-dot"></b> 原引擎生成的目标坐标</span><span id="spawn-seed"></span></div>
+        <svg id="spawn-field" viewBox="0 0 1280 720" role="img" aria-label="虚线框标出默认可达区，彩色点标出游戏生成的目标"></svg>
+        <div class="spawn-foot"><span id="spawn-count"></span><span>虚线框 · 默认可达区</span></div></div>
+      <div class="spawn-copy"><div class="tabs" aria-label="选择目标生成模式"><button data-spawn="0" aria-pressed="true">挥球</button><button data-spawn="1" aria-pressed="false">顺序</button><button data-spawn="2" aria-pressed="false">闪避</button></div><h3 id="spawn-title"></h3><p id="spawn-text"></p><button class="primary" id="change-seed"><i data-icon="replay"></i> 更换随机种子</button></div></div>
+    </section>
+    <section class="slide highlight-slide" data-name="高光剪辑台" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> REPLAY ROOM <em>/</em> 高光剪辑台</div><h2>怎样从事件日志选出高光十秒<span class="pink-ink">？</span></h2></div>
+      <div class="replay-layout"><div class="replay-copy"><strong>10<span>s</span></strong><h3>按事件权重选时间窗</h3><p>一次成功闪避给游戏加 10 分，在选片时权重为 13。把十秒窗口每次移半秒，比较窗内权重之和。</p><button data-action="best" class="primary"><i data-icon="scan"></i> 寻找最佳窗口</button></div>
+        <div class="timeline-box"><div class="experiment-head"><b>事件时间轴</b><span>30 秒示例局</span></div><svg id="timeline" viewBox="0 0 780 210" role="img" aria-label="三十秒示例局事件与十秒高光窗口"></svg>
+          <div class="event-key" aria-label="示例事件权重"><span>普通豆 +3</span><span>宝石 +4</span><span>闪避 +13</span><span>受击 −5</span></div>
+          <div class="timeline-values"><div><small>当前窗口</small><b id="win-time"></b></div><div><small>事件权重和</small><b id="win-score"></b></div></div>
+          <div class="scrub"><label for="window-start">窗口起点</label><input id="window-start" type="range" min="0" max="20" step=".5" value="0"><output id="win-start"></output></div></div>
+      </div>
+    </section>
+    <section class="slide club-slide reward-slide" data-name="赛后奖励账本" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> REWARD DESK <em>/</em> 赛后奖励</div><h2>同一局提交两次，奖励会发几次<span class="pink-ink">？</span></h2></div>
+      <div class="feature-layout"><div class="decision-copy"><div class="micro">正式体感完赛 · 120 分 / 20 连击</div><h3>凭对局编号查账</h3><p>把同一张赛单连续提交两次。IndexedDB 在同一笔读写事务里查编号、写赛单、更新账户。</p><div class="ledger-key">对局编号 <code id="ledger-id"></code></div><div class="ledger-tools"><button class="primary" id="ledger-submit">提交这张赛单</button><button class="lens-button" id="ledger-reset">换一张新赛单</button></div><div class="callout" id="ledger-result" aria-live="polite"></div></div>
+      <div class="receipt" aria-live="polite"><div class="receipt-head"><span>BEANMOTION</span><b>本单累计到账</b></div><h3 id="payout-status"></h3><div class="award-row"><span>经验 XP</span><strong id="xp"></strong></div><div class="award-row"><span>能量豆</span><strong id="beans"></strong></div><div class="award-row"><span>卡钻</span><strong id="diamonds"></strong></div><p id="payout-reason"></p></div></div></section>
+    <section class="slide club-slide" data-name="卡路里与食物份量" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> ENERGY KITCHEN <em>/</em> 运动消耗</div><h2>怎样把运动记录换成几颗草莓<span class="pink-ink">？</span></h2></div>
+      <div class="energy-layout"><div class="energy-settings"><h3>热量估算的三个输入</h3><label for="energy-mode">玩法强度 · 预设 MET</label><select id="energy-mode"><option value="swing">挥球 · 4.2 MET</option><option value="sequence">顺序 · 3.8 MET</option><option value="dodge" selected>闪避 · 4.8 MET</option></select><label for="energy-time">有效时长 · 游戏计时 <output id="sec-value"></output></label><input id="energy-time" type="range" min="0" max="90" step="1" value="90"><label for="energy-weight">体重 · 玩家填写 <output id="kg-value"></output></label><input id="energy-weight" type="range" min="20" max="120" value="75"><p><b id="energy-formula"></b><br>每颗草莓约 3.84 kcal（12 克 × 32 kcal / 100 克）。</p></div>
+      <div class="food-poster"><div class="energy-total"><span>本局估算</span><div><b id="kcal-value"></b> kcal</div></div><h3>相当于下面任意一种食物的热量</h3><div class="food-servings"><figure><img src="assets/food/ice-cream.png" alt="香草冰淇淋"><figcaption>香草冰淇淋</figcaption><strong><output id="portion-ice-cream"></output><small>小勺</small></strong><span>5 克 / 勺</span></figure><figure><img src="assets/food/strawberry.png" alt="草莓"><figcaption>草莓</figcaption><strong><output id="portion-strawberry"></output><small>颗</small></strong><span>12 克 / 颗</span></figure><figure><img src="assets/food/banana.png" alt="香蕉"><figcaption>香蕉</figcaption><strong><output id="portion-banana"></output><small>片</small></strong><span>10 克 / 片</span></figure></div></div></div></section>
+    <section class="slide club-slide" data-name="双人联机 PK" hidden><div class="page-heading"><div class="kicker"><span></span> VERSUS ROOM <em>/</em> 双人联机</div><h2>两台电脑怎样开始同一场比赛<span class="pink-ink">？</span></h2></div>
+      <div class="duel-tape"><div><img src="assets/swing-run.webp" alt=""><b>房主</b><small>本机追踪与判分</small></div><article><div class="micro">房间服务器 · WebSocket</div><div class="wire-link"><i></i><span id="duel-packet"></span><i></i></div><h3 id="duel-title"></h3><p id="duel-copy" aria-live="polite"></p></article><div><img src="assets/sequence-run.webp" alt=""><b>对手</b><small>本机追踪与判分</small></div></div>
+      <div class="duel-controls"><div class="tabs"><button data-duel="0" aria-pressed="true">建房加入</button><button data-duel="1" aria-pressed="false">双方就绪</button><button data-duel="2" aria-pressed="false">同步比分</button></div><span>摄像头画面和人体关键点留在各自电脑上。</span></div></section>
+    <section class="slide club-slide" data-name="3D 运动对手" hidden><div class="page-heading"><div class="kicker"><span></span> RIVAL STUDIO <em>/</em> 3D 运动对手</div><h2>真人和虚拟对手，能用同一套判定吗<span class="pink-ink">？</span></h2></div>
+      <div class="performer-layout"><div class="actor-stage"><div id="rival-frame"><img id="rival-img" src="assets/performers/idle.webp" alt="原游戏中 Sports RAYNOS-chan 的待机姿态"><span id="rival-bean" aria-label="实验目标数字豆 1">1</span><div id="rival-marks" aria-hidden="true"></div></div><strong class="actor-origin" id="actor-origin"></strong><small>Sports RAYNOS-chan © Sony Corporation</small></div>
+      <div class="actor-copy"><div class="tabs" aria-label="切换输入来源"><button data-inputpath="0" aria-pressed="true">VRM 骨骼投影</button><button data-inputpath="1" aria-pressed="false">真人手位样例</button></div><h3>同样的手位，送进同一引擎</h3><p id="rival-route"></p><div class="tabs" aria-label="选择实验姿态"><button data-rival="0" aria-pressed="true">待机</button><button data-rival="1" aria-pressed="false">抬手</button><button data-rival="2" aria-pressed="false">下蹲</button></div><label class="mark-switch"><input type="checkbox" id="rival-points" checked> 显示双掌与胸口</label><div class="callout" id="rival-detail"></div></div></div></section>
+    <section class="slide club-slide pet-scene" data-name="Live2D 数字人小贝" hidden><div class="page-heading"><div class="kicker"><span></span> COMPANION <em>/</em> Live2D 数字人</div><h2>事件挤在一起，小贝该为谁欢呼<span class="pink-ink">？</span></h2></div>
+      <div class="performer-layout pet-layout"><div class="pet-poster"><div class="mao-word" aria-hidden="true">MAO</div><img src="assets/performers/mao.webp" alt="原游戏中 Live2D 小贝的形象"><b id="reaction-balloon"></b><small>虹色真央（Mao） · 角色素材 © Live2D</small></div>
+      <div class="actor-copy"><div class="micro">PIXI × LIVE2D CUBISM</div><h3>在 0.6 秒内送入三个事件</h3><p>每次点击推进 0.3 秒。小贝先检查频率和优先级，获准的反应才会驱动眼睛、手臂和身体参数。</p><div class="cheer-tools"><button class="primary" id="cheer-next">送入第一个事件</button><button class="lens-button" id="cheer-reset">重置</button></div><ol id="cheer-log" aria-live="polite"></ol><div class="voice-tools"><button id="pet-voice" class="primary">▷　试听小贝原声</button><small>大厅互动<br>语音对话 · 动作跟随</small></div><audio id="pet-audio" preload="none" src="assets/stella-cheer.mp3"></audio></div></div></section>
+    <section class="slide finale" data-name="实机接力" hidden>
+      <div class="finish-copy"><div class="kicker"><span></span> LIVE DEMO <em>/</em> 实机接力</div><div class="finish-type">YOUR<br><span>MOVE!</span></div><h2>轮到身体上场了。</h2><p>合拢双手扫过豆阵，听小贝为你欢呼。<br>完整打完一局，再看奖励账本和食物换算。</p>
+      <a class="primary" id="live-link" href="https://mentor-larger-permissions-advisors.trycloudflare.com/" target="_blank" rel="noopener noreferrer"><i data-icon="play"></i> 打开实机演示 <i data-icon="external"></i></a>
+      <button class="scan-entry" data-action="qr" aria-haspopup="dialog" aria-controls="panel"><i data-icon="scan"></i>扫码进入</button></div>
+      <div class="finish-art"><div class="finish-ring"></div><span class="finish-check"></span><img class="finish-blue" src="assets/dodge-run.webp" alt=""><img class="finish-pink" src="assets/sequence-run.webp" alt=""><img class="finish-yellow" src="assets/swing-run.webp" alt="三位原版运动豆在终点会合"><span class="finish-stamp">FINISH</span></div>
+    </section>
+  </main>
+  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>17</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
+  <div class="wipe" aria-hidden="true"></div><div id="particles" aria-hidden="true"></div>
+  <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><div><span class="micro" id="panel-tag"></span><h2 id="panel-title"></h2></div><button data-action="close" title="关闭 (Esc)" aria-label="关闭"><i data-icon="close"></i></button></div><div id="panel-body"></div></dialog>
+  <div id="announce" class="sr" role="status"></div>
+</div></div>
+</body></html>

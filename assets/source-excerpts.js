@@ -13,6 +13,20 @@ const sourcePages = {
       "start": 629,
       "code": "this.trackingLostElapsedMs = 0;\nconst dt = this.clock.tick(nowMs);\nconst activeElapsed = duelElapsed ?? this.clock.getElapsedSec();\nif (dt > 0) {\n  this.modeEngine.update(dt, activeElapsed, frame);\n  this.effects.update(dt);\n  if (this.rival && this.cfg.aiDuel) {",
       "explanation": "控制器取本帧的时间增量，把它和有效帧交给当前玩法。"
+    },
+    {
+      "name": "只处理新视频帧",
+      "file": "src/vision/poseTracker.ts",
+      "start": 200,
+      "code": "  detectLandmarks(video: HTMLVideoElement, timestampMs: number): NormalizedLandmark[] | null {\n    if (!this.landmarker || video.readyState < 2) return null;\n    if (video.currentTime === this.lastVideoTime) return null;\n    this.lastVideoTime = video.currentTime;\n\n    const monoTs = Math.max(timestampMs, this.lastTimestampMs + 1);\n    this.lastTimestampMs = monoTs;\n\n    const result = this.landmarker.detectForVideo(video, monoTs);\n    return result.landmarks[0] ?? [];",
+      "explanation": "图像时间戳未变，跳过重复推理。"
+    },
+    {
+      "name": "读取最近姿态",
+      "file": "src/engine/sessionController.ts",
+      "start": 545,
+      "code": "    // 2. Obtain TrackingFrame (real MediaPipe Pose or mouse demo)\n    if (this.cfg.inputSource === 'camera') {\n      const detected = this.poseTracker.detect(this.cfg.videoEl, nowMs, coverRect, this.cfg.mode);\n      if (detected) {\n        this.latestFrame = detected;\n        this.inferFrameCount += 1;\n      }\n    } else {\n      this.latestFrame = this.mouseTracker.sample(this.cfg.mode, nowMs, stageW, stageH);\n      this.inferFrameCount += 1;\n    }\n\n    const frame = this.latestFrame && this.cfg.mode === 'swing' ? freshSwingFrame(this.latestFrame, nowMs) : this.latestFrame;",
+      "explanation": "游戏循环保留最新的检测结果；挥球还检查样本是否过期。"
     }
   ],
   "3": [
@@ -45,6 +59,20 @@ const sourcePages = {
       "start": 178,
       "code": "if (lh && rh && lhConf >= 0.35 && rhConf >= 0.35) {\n  const hipMidX = (lh.x + rh.x) * 0.5;\n  const hipMidY = (lh.y + rh.y) * 0.5;\n  return {\n    nx: shoulderMidX + (hipMidX - shoulderMidX) * ratio,\n    ny: shoulderMidY + (hipMidY - shoulderMidY) * ratio,\n    confidence: (lsConf + rsConf + lhConf + rhConf) / 4,",
       "explanation": "肩、髋均可信时，用肩中点向髋中点插值；当前配置的 ratio 为 0.30。"
+    },
+    {
+      "name": "速度调节平滑强度",
+      "file": "src/vision/oneEuroFilter.ts",
+      "start": 63,
+      "code": "      return this.xFilter.filter(value, 1);\n    }\n\n    const dtSec = Math.max(tSec - this.lastTimestampSec, 1 / 240);\n    this.lastTimestampSec = tSec;\n\n    const dValue = this.xFilter.isInitialized() ? (value - this.xFilter.lastRaw()) / dtSec : 0;\n    const edValue = this.dxFilter.filter(dValue, this.alpha(this.dCutoff, dtSec));\n    const cutoff = this.minCutoff + this.beta * Math.abs(edValue);\n    return this.xFilter.filter(value, this.alpha(cutoff, dtSec));\n  }",
+      "explanation": "速度估计的绝对值决定截止频率，快速运动时让输出更及时。"
+    },
+    {
+      "name": "髋部不可用",
+      "file": "src/vision/poseTracker.ts",
+      "start": 189,
+      "code": "\n    // Fallback when hips are temporarily cropped: offset downward proportionally to shoulder width\n    return {\n      nx: shoulderMidX,\n      ny: shoulderMidY + shoulderWidthNorm * 0.36,\n      confidence: (lsConf + rsConf) * 0.5,\n      valid: true,\n      shoulderWidthNorm\n    };\n  }",
+      "explanation": "髋部不可靠，按肩宽向下估计胸口。"
     }
   ],
   "5": [
@@ -61,6 +89,13 @@ const sourcePages = {
       "start": 215,
       "code": "if (!frame.handsTogether) {\n  this.prevHandPos = null;\n  this.hintBanner = '请双手合拢控制吃豆人';\n  return;\n}\n",
       "explanation": "分开时清空上一手位并提前返回，避免重新合拢时把断开的轨迹误连起来。"
+    },
+    {
+      "name": "独立的显示状态",
+      "file": "src/vision/swingStability.ts",
+      "start": 90,
+      "code": "  reset() { this.last=undefined; this.alpha=1; }\n  sample(frame:TrackingFrame) {\n    const point=frame.handsMidpoint;\n    if (point.valid) {\n      const dt=this.last ? Math.max(0,frame.timestampMs-this.last.at) : 100;\n      const target=frame.handsTogether ? 1 : .45;\n      this.alpha += (target-this.alpha)*(1-Math.exp(-dt/95));\n      this.last={x:point.x,y:point.y,at:frame.timestampMs};\n      return {x:point.x,y:point.y,alpha:this.alpha};\n    }\n    if (!this.last) return;\n    const age=Math.max(0,frame.timestampMs-this.last.at);",
+      "explanation": "中点有效时始终提供显示位置，双手分开只改变目标透明度。"
     }
   ],
   "6": [
@@ -111,22 +146,6 @@ const sourcePages = {
       "explanation": "检查胸口是否有效、炮弹是否已命中或发过奖。越过两者的半径和及 28 像素余量后，置位并加分。"
     }
   ],
-  "10": [
-    {
-      "name": "窗口内的事件",
-      "file": "src/recording/highlightAnalyzer.ts",
-      "start": 69,
-      "code": "const step = HIGHLIGHT_CONFIG.stepSec;\nfor (let start = 0; start <= totalDurationSec - effectiveWindow + 1e-6; start += step) {\n  const end = Math.min(totalDurationSec, start + effectiveWindow);\n  let winScore = 0;\n  let posCount = 0;\n  for (const ev of events) {\n    if (ev.timestampSec >= start && ev.timestampSec <= end) {\n      winScore += scoreEventWeight(ev);",
-      "explanation": "每半秒尝试一个新起点，把时间落在窗口内的事件转换为权重。"
-    },
-    {
-      "name": "并列取最早",
-      "file": "src/recording/highlightAnalyzer.ts",
-      "start": 82,
-      "code": "// Strictly greater keeps earliest window on ties\nif (posCount > 0 && winScore > bestScore) {\n  bestScore = winScore;\n  bestStart = start;\n  bestEnd = end;\n  bestPositiveCount = posCount;\n}",
-      "explanation": "只在严格超过当前最高值时替换，所以同分窗口保留更早的起点。"
-    }
-  ],
   "9": [
     {
       "name": "阵型槽位",
@@ -150,6 +169,22 @@ const sourcePages = {
       "explanation": "一波共用模板、入口和水平速度，个体位置由模板偏移决定。"
     }
   ],
+  "10": [
+    {
+      "name": "窗口内的事件",
+      "file": "src/recording/highlightAnalyzer.ts",
+      "start": 69,
+      "code": "const step = HIGHLIGHT_CONFIG.stepSec;\nfor (let start = 0; start <= totalDurationSec - effectiveWindow + 1e-6; start += step) {\n  const end = Math.min(totalDurationSec, start + effectiveWindow);\n  let winScore = 0;\n  let posCount = 0;\n  for (const ev of events) {\n    if (ev.timestampSec >= start && ev.timestampSec <= end) {\n      winScore += scoreEventWeight(ev);",
+      "explanation": "每半秒尝试一个新起点，把时间落在窗口内的事件转换为权重。"
+    },
+    {
+      "name": "并列取最早",
+      "file": "src/recording/highlightAnalyzer.ts",
+      "start": 82,
+      "code": "// Strictly greater keeps earliest window on ties\nif (posCount > 0 && winScore > bestScore) {\n  bestScore = winScore;\n  bestStart = start;\n  bestEnd = end;\n  bestPositiveCount = posCount;\n}",
+      "explanation": "只在严格超过当前最高值时替换，所以同分窗口保留更早的起点。"
+    }
+  ],
   "11": [
     {
       "name": "三项奖励",
@@ -171,6 +206,13 @@ const sourcePages = {
       "start": 140,
       "code": "        const tx = db.transaction([STORE_PROFILE, STORE_ROUNDS, STORE_LEDGER], 'readwrite');\n        const profileStore = tx.objectStore(STORE_PROFILE);\n        const roundsStore = tx.objectStore(STORE_ROUNDS);\n        const ledgerStore = tx.objectStore(STORE_LEDGER);\n\n        let alreadySettled = false;\n        let finalProfile = createInitialProfile();\n\n        const ledgerCheck = ledgerStore.get(summary.roundId);\n        ledgerCheck.onsuccess = () => {\n          const existing = ledgerCheck.result as RewardLedgerEntry | undefined;\n          const profileReq = profileStore.get('local_player');",
       "explanation": "账户、对局和账本在同一写事务中先按 roundId 查账。"
+    },
+    {
+      "name": "查重后跳过写入",
+      "file": "src/storage/db.ts",
+      "start": 154,
+      "code": "            const base = (profileReq.result as UserProfile | undefined) ?? createInitialProfile();\n            finalProfile = { ...base, personalBests: mergePersonalBests(base, this.memoryProfile.personalBests) };\n            if (existing) {\n              alreadySettled = true;\n              return;\n            }\n\n            // Record round history\n            roundsStore.put(summary);\n\n            // Record ledger lock for idempotency\n            const ledgerEntry: RewardLedgerEntry = {\n              roundId: summary.roundId,\n              grantedAtIso: new Date().toISOString(),\n              rewards: summary.rewards\n            };\n            ledgerStore.put(ledgerEntry);",
+      "explanation": "已有 roundId 时提前退出；新编号才写入赛单和账本。"
     }
   ],
   "12": [
@@ -263,6 +305,13 @@ const sourcePages = {
       "start": 38,
       "code": "      this.beans++;\n      if (!this.first && this.beans < 4) return;\n    }\n    if (now - this.lastAt < 1800 && reaction.priority <= this.priority) return;\n    this.lastAt = now;\n    this.priority = reaction.priority;\n    this.first = false;\n    this.beans = 0;\n    return reaction;\n  }\n}\n\nexport const cheerDurationMs = 1450;\n\n// The same Mao raised-arm A/B variants and parameters used by bodyPose.",
       "explanation": "普通豆按批处理；短时间内，只有更高优先级的反应才替换现有动作。"
+    },
+    {
+      "name": "比赛事件进入筛选器",
+      "file": "src/mirror/PagePet.tsx",
+      "start": 145,
+      "code": "      raf = 0; timeout = 0; apply.current?.({}); setReaction(undefined);\n    };\n    const events = rounds.subscribeEvents(event => {\n      if (document.hidden || rounds.current?.phase !== 'PLAYING') return;\n      const next = gate.accept(event, performance.now());\n      if (!next) return;\n      stop(); setReaction(next);\n      if (reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {\n        timeout = window.setTimeout(stop, cheerDurationMs);\n        return;\n      }\n      const start = performance.now();\n      const tick = (now: number) => {\n        const pose = cheerPose(next.kind, now - start);",
+      "explanation": "先通过状态和优先级筛选，再决定是否开始新的表现。"
     }
   ]
 };

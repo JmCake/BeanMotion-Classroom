@@ -1,0 +1,53 @@
+/* Layouts for the interactive technical studies. The deck scales from 1440 × 810. */
+.architecture .blueprint { margin-top:18px; padding:12px 20px; }
+.architecture .nodes { margin:13px 0; }
+.architecture .node { padding:8px 12px; }
+.architecture .node-detail { min-height:64px; padding:8px 14px; }
+.architecture .node-detail h3 { font-size:23px; margin:0; }
+.architecture .node-detail p { font-size:18px; }
+.architecture .node-detail code { font-size:14px; margin-top:3px; }
+.clock-strip { display:grid; grid-template-columns: .9fr 2.25fr; align-items:center; gap:30px; margin-top:20px; }
+.clock-intro h3 { font-size:29px; }
+.clock-intro p { font-size:19px; line-height:1.45; color:var(--muted); margin:7px 0; }
+.clock-matrix { display:grid; grid-template-columns:126px 1fr; align-items:center; row-gap:4px; }
+.clock-matrix>b { font-size:17px; }
+.clock-matrix>div { display:grid; grid-template-columns:repeat(6,1fr); gap:7px; }
+.clock-matrix button,.clock-matrix span { display:block; border:1px solid #9caaac; border-radius:3px; padding:4px; text-align:center; font:700 18px var(--mono); background:var(--white); }
+.clock-matrix button { border:2px solid var(--ink); }
+#clock-ticks .sampled { background:var(--ink); color:white; }
+#clock-cam .sampled { background:var(--yellow); }
+#clock-game .sampled { background:var(--cyan); }
+.clock-readout { margin-top:12px; border-left:5px solid var(--pink); padding-left:12px; font-size:20px; font-weight:750; }
+.skeleton-slide { display:block; padding:34px 62px; }
+.pose-views { margin-bottom:23px; }
+.filter-pane,.anatomy-pane { display:grid; grid-template-columns:1fr 1.15fr; align-items:center; gap:47px; }
+.filter-pane { min-height:430px; }
+.anatomy-pane #skeleton { height:345px; }
+.filter-copy h2 { margin:13px 0; font-size:54px; line-height:1.14; letter-spacing:-2.7px; }
+.filter-copy p { font-size:22px; line-height:1.52; color:var(--muted); }
+.filter-copy .tabs { margin-top:22px; }
+.filter-copy .callout { font-size:18px; }
+.signal-scope { border:3px solid var(--ink); border-radius:6px; background:#1c2d45; color:white; box-shadow:6px 6px var(--cyan); overflow:hidden; }
+.signal-scope .scope-head { height:49px; justify-content:space-between; }
+#signal-plot { width:100%; height:277px; display:block; }
+.signal-legend { display:flex; justify-content:center; gap:24px; font-size:18px; padding:4px 0 15px; }
+.signal-legend span { color:#ffd954; }.signal-legend b { color:#79e4e0; }
+.signal-scope .scrub { background:var(--paper); color:var(--ink); }
+.lens-button { display:inline-block; border:2px solid var(--ink); padding:8px 13px; border-radius:5px; background:var(--white); font-weight:800; font-size:18px; }
+.lens-button:hover,.lens-button[aria-pressed=true] { background:var(--cyan); }
+#relative-help { margin-left:10px; }
+.queue-row.pending .number-bean { background:var(--paper); }
+.queue-row.pending span:last-child { color:var(--muted); }
+#queue-tracks { display:block; width:100%; height:99px; background:var(--ink); }
+.ledger-tools,.cheer-tools { display:flex; align-items:center; gap:14px; margin:14px 0; }
+.ledger-tools .primary,.cheer-tools .primary { font-size:19px; padding:10px 16px; }
+.ledger-key { font-size:17px; margin-top:18px; font-weight:750; }
+.ledger-key code { font-size:18px; padding:5px 9px; background:#e8e4d9; }
+#rival-bean { position:absolute; left:40%; top:20%; z-index:1; transform:translate(-50%,-50%); width:25px; height:25px; display:grid; place-items:center; border:2px solid var(--ink); background:var(--yellow); border-radius:50%; font:bold 18px var(--mono); }
+#rival-marks { z-index:2; }
+.actor-origin { position:absolute; top:10px; left:9px; padding:5px 9px; border:1px solid var(--ink); background:var(--white); font-size:16px; }
+.actor-copy .tabs:first-child { margin-top:0; margin-bottom:5px; }
+.actor-copy #rival-detail { font-size:17px; }
+#cheer-log { min-height:82px; list-style:none; margin:14px 0; padding:0; border-left:5px solid var(--pink); }
+#cheer-log:empty:before { content:'等待第一条比赛事件'; padding-left:12px; color:var(--muted); }
+#cheer-log li { padding:4px 12px; font-size:17px; font-weight:750; }
