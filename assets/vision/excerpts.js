@@ -40,6 +40,29 @@ const deckExcerpts = {
   ],
   "4": [
     {
+      "name": "慢时稳，快时跟",
+      "file": "src/vision/oneEuroFilter.ts",
+      "start": 68,
+      "code": "\n    const dValue = this.xFilter.isInitialized() ? (value - this.xFilter.lastRaw()) / dtSec : 0;\n    const edValue = this.dxFilter.filter(dValue, this.alpha(this.dCutoff, dtSec));\n    const cutoff = this.minCutoff + this.beta * Math.abs(edValue);\n    return this.xFilter.filter(value, this.alpha(cutoff, dtSec));",
+      "explanation": "比较相邻采样估出速度，速度越高，新的位置在这次更新中占比越大。"
+    },
+    {
+      "name": "跳点与恢复",
+      "file": "src/vision/swingStability.ts",
+      "start": 53,
+      "code": "      const dt = (b.t-a.t)/1000;\n      return dt > 0 && dt <= .25 && Math.hypot(a.x-b.x,a.y-b.y) <= .065 + Math.min(dt,.12)*2.8;\n    };\n    if (!this.recovering && this.last && !plausible(this.last,raw)) {\n      this.recovering = true; this.candidate = raw; this.together = false; return;\n    }\n    if (this.recovering) {\n      // A single implausible jump is never used for collision. Two fresh\n      // consistent samples re-anchor; the game resets the swept path.\n      if (!this.candidate || !plausible(this.candidate,raw)) { this.candidate=raw; return; }\n      this.filter.reset(); this.recovering=false; this.candidate=undefined;\n    }\n    this.last=raw;\n    const filtered=this.filter.filter(raw.x,raw.y,timestampMs);",
+      "explanation": "用时间间隔和移动距离检查新位置。断开后，只有连续两次采样一致才重置滤波器，重新开始跟随。"
+    },
+    {
+      "name": "一次挥动怎样扫过豆子",
+      "file": "src/modes/swing/swingMode.ts",
+      "start": 238,
+      "code": "    // Swept segment-circle collision against all uneaten beans\n    const charR = this.getCharacterRadius();\n    const hits: Array<{ bean: SwingBeanEntity; t: number }> = [];\n\n    for (const bean of this.beans) {\n      if (bean.eaten) continue;\n      const t = segmentCircleCollisionTime(prev.x, prev.y, curr.x, curr.y, bean.x, bean.y, charR + bean.radius);\n      if (t !== null) {",
+      "explanation": "拿上一帧和当前帧的位置连成线段，沿途碰到的豆子也会被检查。异常段已在进入这里之前断开。"
+    }
+  ],
+  "5": [
+    {
       "name": "肩中点到髋中点",
       "file": "src/vision/poseTracker.ts",
       "start": 175,
@@ -54,7 +77,7 @@ const deckExcerpts = {
       "explanation": "髋点丢了还能用双肩。横向就取肩中点，纵向按同一归一化坐标系下的肩宽向下挪一段。"
     }
   ],
-  "5": [
+  "6": [
     {
       "name": "头部转动与镜像",
       "file": "src/mirror/motion.ts",
@@ -77,7 +100,7 @@ const deckExcerpts = {
       "explanation": "这里将数值写进模型。轮到小贝说话时，最后写入嘴部参数的是语音播放器给出的开度。"
     }
   ],
-  "6": [
+  "7": [
     {
       "name": "选择最近的豆",
       "file": "src/engine/computerRival.ts",
@@ -107,7 +130,7 @@ const deckExcerpts = {
       "explanation": "拿到模型投影点后，代码组装出这一帧的手和胸口，再更新电脑对手自己的那局游戏。"
     }
   ],
-  "7": [
+  "8": [
     {
       "name": "语音转文字",
       "file": "src/mirror/CompanionChat.tsx",
@@ -137,7 +160,7 @@ const deckExcerpts = {
       "explanation": "这一小段采样起伏越大，算出的张口值就越大。最后把上限设为 1，嘴型不会超过最大开度。"
     }
   ],
-  "8": [
+  "9": [
     {
       "name": "运动消耗估计",
       "file": "src/rewards/grading.ts",

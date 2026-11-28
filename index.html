@@ -16,6 +16,7 @@
   <script defer src="assets/vision/kernels.js"></script>
   <script defer src="assets/vision/excerpts.js"></script>
   <script defer src="brief.js"></script>
+  <script defer src="swing-trace.js"></script>
   <script defer src="food-demo.js"></script>
   <script defer src="specialties.js"></script>
   <script defer src="assets/vision/voice-envelope.js"></script>
@@ -93,6 +94,23 @@
         <p class="scene-question pair-control"><label for="pair-slider">移动右掌</label><input id="pair-slider" type="range" min="240" max="300" step="2" value="300" aria-label="右掌横坐标"><output for="pair-slider" id="pair-equation">（100 + 300）÷ 2 = 200</output></p></div></div>
 
     </section>
+    <section class="slide trace-science" data-name="挥球 · 识别之后怎样防抖" hidden>
+      <div class="page-heading"><div class="kicker"><span></span> ONE EURO FILTER <em>/</em> 挥球吃豆人</div>
+        <h2>手已经停了，<mark>黄豆怎么还在抖？</mark></h2></div>
+      <div class="trace-layout">
+        <figure class="trace-monitor">
+          <figcaption><b>双掌中点的横坐标</b><span>教学样本 · 每秒 30 帧</span></figcaption>
+          <div class="trace-keys"><span>┄ 两掌估出的中点</span><b>━ 游戏采用的位置</b></div>
+          <svg id="trace-chart" viewBox="0 0 730 260" role="img" aria-label="横轴为帧序，纵轴为横坐标，虚线显示原始位置，实线显示游戏采用的位置"></svg>
+          <div class="trace-scrub"><label for="trace-frame">逐帧看</label><input id="trace-frame" type="range" step="1"><output for="trace-frame" id="trace-count"></output></div>
+        </figure>
+        <div class="trace-copy">
+          <div class="experiment-options" aria-label="选择手部动作" role="group"><button data-trace="hold" aria-pressed="true">手停住</button><button data-trace="swing" aria-pressed="false">向右快挥</button><button data-trace="jump" aria-pressed="false">插入一次跳点</button></div>
+          <h3 id="trace-title"></h3><p id="trace-lesson"></p>
+          <output id="trace-reading" aria-live="polite"></output>
+        </div>
+      </div>
+    </section>
     <section class="slide cv cv-chest" data-name="闪避 · 胸口定位" hidden>
       <figure class="drawing chest-drawing"><figcaption><b>肩、髋与胸口</b><span>教学骨架</span></figcaption>
         <svg id="chest-figure" viewBox="0 0 570 375" role="img" aria-label="用肩中点、髋中点推算胸口，观察挥臂和下蹲的区别"></svg><figcaption class="math-reading" id="chest-math"></figcaption></figure>
@@ -137,7 +155,7 @@
       <div class="finish-art"><div class="finish-ring"></div><span class="finish-check"></span><img class="finish-blue" src="assets/dodge-run.webp" alt=""><img class="finish-pink" src="assets/sequence-run.webp" alt=""><img class="finish-yellow" src="assets/swing-run.webp" alt="三位原版运动豆在终点会合"><span class="finish-stamp">FINISH</span></div>
     </section>
   </main>
-  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>10</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
+  <footer class="transport"><span class="page-counter"><b id="page-num">01</b><i>/</i>11</span><span id="page-name">开场海报</span><nav class="pellets" aria-label="逐页跳转"></nav><div class="arrows"><button data-step="-1" aria-label="上一页" title="上一页 (←)"><i data-icon="left"></i></button><button data-step="1" aria-label="下一页" title="下一页 (→)"><i data-icon="right"></i></button></div></footer>
   <div class="wipe" aria-hidden="true"></div><div id="particles" aria-hidden="true"></div>
   <dialog id="panel" aria-labelledby="panel-title"><div class="dialog-head"><div><span class="micro" id="panel-tag"></span><h2 id="panel-title"></h2></div><button data-action="close" title="关闭 (Esc)" aria-label="关闭"><i data-icon="close"></i></button></div><div id="panel-body"></div></dialog>
   <div id="announce" class="sr" role="status"></div>

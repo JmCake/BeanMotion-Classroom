@@ -55,3 +55,20 @@
 .rig-reference { pointer-events:none; position:absolute; bottom:10px; right:10px; width:100px; border:2px solid var(--ink); border-radius:4px; overflow:hidden; background:#fff6e7; }
 .rig-reference img { display:block; width:100%; height:65px; object-fit:cover; }
 .rig-reference span { display:block; padding:2px; text-align:center; font-size:13px; font-weight:750; color:white; background:var(--ink); }
+.trace-science { padding:30px 58px; }
+.trace-science h2 { margin:14px 0 26px; font-size:55px; }
+.trace-science mark { background:linear-gradient(transparent 65%,var(--cyan) 65% 95%,transparent 95%); color:inherit; }
+.trace-layout { display:grid; grid-template-columns:1.45fr 1fr; gap:42px; min-height:417px; align-items:center; }
+.trace-monitor { margin:0; border:3px solid var(--ink); border-radius:7px; background:#1c2d45; color:white; overflow:hidden; box-shadow:6px 6px var(--cyan),9px 9px var(--ink); }
+.trace-monitor figcaption,.trace-scrub,.trace-keys { display:flex; align-items:center; gap:21px; padding:13px 20px; }
+.trace-monitor figcaption { justify-content:space-between; background:var(--ink); font-size:22px; }
+.trace-monitor figcaption span { font-size:16px; color:#dce7f2; }
+.trace-keys { padding-bottom:0; font-size:18px; font-weight:750; color:#ffda4a; }
+.trace-keys b { color:#8ae9e5; }
+#trace-chart { display:block; width:100%; }
+.trace-scrub { background:#fffaf1; border-top:2px solid var(--ink); color:var(--ink); font-size:19px; font-weight:750; }
+.trace-scrub input { flex:1; min-width:0; accent-color:var(--ink); }
+.trace-scrub output { min-width:5em; text-align:right; font-variant-numeric:tabular-nums; }
+.trace-copy h3 { font-size:36px; line-height:1.22; margin:24px 0 12px; }
+.trace-copy p { margin:0; font-size:23px; line-height:1.6; }
+#trace-reading { display:block; padding:12px 14px; margin-top:20px; border-left:6px solid var(--cyan); background:#fffaf1; font-size:19px; line-height:1.5; font-weight:750; }
