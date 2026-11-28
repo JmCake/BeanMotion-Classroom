@@ -21,34 +21,13 @@
 
 将原图放进仓库的 `assets/`，在 `index.html` 找到对应的 `data-shot="swing"`、`"dodge"` 或 `"pet"`，把同一元素的 `data-file` 填成图片的相对路径。留空时显示预留框；有图后可点击放大。
 
-## 从 GitHub 发布试讲版
+## 课件的 GitHub Pages 地址
 
-已有只读部署密钥的服务器可直接执行下面的命令。使用独立的工作目录和网址，可同时访问正式版和试讲版。
+课堂展示由 GitHub Pages 托管，HTML、样式、图片和交互脚本都在浏览器中运行。[打开已发布的课件](https://jmcake.github.io/BeanMotion-Classroom/)
 
-```bash
-git clone -c core.sshCommand="ssh -i $HOME/.ssh/beanmotion_github -o IdentitiesOnly=yes" \
-  --branch preview/feature-lab git@github.com:JmCake/BeanMotion-Classroom.git "$HOME/BeanMotion-Feature-Lab"
-cd "$HOME/BeanMotion-Feature-Lab"
-bash deploy/publish.sh /var/www/html/beanmotion-feature-lab
-```
+仓库的 Pages 发布源为 `main` 分支的根目录。九页特色试讲版在 `preview/feature-lab`；定稿后将该版本合入 `main`，GitHub Pages 就会自动更新同一个课件网址。[GitHub Pages 发布源说明](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 
-默认 Nginx 静态站点可直接访问 `/beanmotion-feature-lab/`。如果该站点把 `/` 代理给 Express，在**实际接收课堂域名或 IP 的现有 `server` 块**中加入下面这一段，使 Nginx 直接提供这个子目录。
-
-```nginx
-location ^~ /beanmotion-feature-lab/ {
-    root /var/www/html;
-    index index.html;
-    try_files $uri $uri/ =404;
-}
-```
-
-改过 Nginx 配置后执行 `sudo nginx -t && sudo systemctl reload nginx`。在浏览器用上课时的域名或 IP 打开 `/beanmotion-feature-lab/`。如果通过域名区分站点，检查时也要使用这个域名。
-
-后续拉取并发布试讲版更新：
-
-```bash
-cd "$HOME/BeanMotion-Feature-Lab" && git pull --ff-only && bash deploy/publish.sh /var/www/html/beanmotion-feature-lab
-```
+末页按钮和二维码使用独立的游戏入口。第 7 页的房间码、校准和比分是浏览器内的离线图解，讲的是原游戏联机版的 WebSocket 协议。
 
 ## 演示工具
 
