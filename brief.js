@@ -2,7 +2,7 @@
 
 const notes = [
   [
-    "我做一个动作，请大家也试一下。把手举起来，身体别动。在 BeanMotion 里，同样这一下，有的角色会跟着走，有的会待在原地。为什么？咱们先看看，摄像头究竟把什么交给了游戏。",
+    "我先举一下手。你能一眼认出这是我的左腕，可摄像头给程序的只是一张图片。今天就追这一个点：模型怎样从像素里找出它，手被挡住时还能用什么，游戏又怎样让角色稳稳跟上？",
     "举一只手，躯干保持不动。给同学一两秒模仿，再翻页。",
     [
       "src/vision/poseTracker.ts",
@@ -19,14 +19,14 @@ const notes = [
     "约 20 秒"
   ],
   [
-    "请在图上找出这个人的左手腕。人一眼就能指出来，可摄像头交来的是一张由像素组成的图。我们用 MediaPipe 先定位画面里的人，再估计各个身体部位的位置。把结果叠上去，大家能看到 33 个点。\n\n看 15 号，模型把这个编号留给了本人的左腕。打开镜像，它跑到了屏幕另一边，编号还是 15，高度也没变。现在游戏只要读出这个点的横、纵坐标，就知道手腕该画在哪儿。可挥球时，我们想要的是掌心。",
-    "先在人物身上指出左腕，再点“叠上骨架”和“读出左腕”。让大家猜哪个坐标会变，然后勾选镜像。",
+    "请先在图里指出她自己的左腕。人眼一下就能找到，程序接到的却是整幅图的像素。MediaPipe 先定位画面里的人，再让关键点模型估计各个身体部位的位置。训练时，模型预测一个手腕位置，再与样本上的标注位置比较，用两者的误差调整参数。到了我们的网页，加载训练好的模型，就可以估计新画面里的手腕。\n\n现在看粉点。15 号一直指她自己的左腕。切到站立帧，粉点从头旁落到髋旁，编号还是 15。模型交给游戏的是一组位置和可见性分数。右侧放大框能让我们核对：这个预测点真的落在腕部附近吗？下一页再看，怎样从手腕和指尖估出掌心。",
+    "依次点“定位人体”“预测 33 点”，勾选“换成站立帧”，让同学观察腕点落在哪里。想看屏幕坐标时点“读出左腕”并切换镜像。",
     [
       "src/vision/poseTracker.ts#L97",
       "src/vision/poseTracker.ts#L200",
       "src/vision/coordMapper.ts#L47"
     ],
-    "约 70 秒"
+    "约 80 秒"
   ],
   [
     "上一页，摄像头找到了手腕。现在把同一只左手放进两个游戏。挥球从手腕往食指、小指的方向估掌心，把左右掌心的中点交给黄豆。顺序吃豆还参考拇指，左右手各管一颗粉豆。先猜一猜：如果现在只看得见手腕，两种玩法会怎么办？\n\n遮住后，黄圈退回手腕，粉圈暂时留在手腕前方。向右挪手腕，粉圈也跟着走，因为它记住的是从手腕到拳心的方向和距离。距上次看清指尖超过 180 毫秒，这份旧信息就过期了。这只手暂停碰撞，另一只手还可以继续。",
@@ -41,7 +41,7 @@ const notes = [
     "约 50 秒"
   ],
   [
-    "换到闪避场，还是刚才那个动作：站稳，只举一只手。大家盯住粉点。手腕上去了，粉点还在原地。现在让人蹲下，粉点才跟着往下走。\n\n看图上的虚线。上端是两肩的中点，下端是两髋的中点。假如把这段距离分成十份，游戏从肩膀往髋部走三份，就把这里当作胸口。刚才举手时，两端都没动，所以蓝豆也能稳稳待在原地。",
+    "上一页在看手的轨迹。闪避要量的是身体有没有蹲低。看青点，模型分别估出了两肩、两髋。游戏取肩膀的中点，再向两髋中点走三成，把这个位置当作胸口。\n\n现在只抬手。手腕一下举过头顶，两肩的位置略有变化，粉点也只挪了一点。再下蹲，肩和髋一起降低，粉点明显下移。这三个动作的坐标来自同一个姿态模型在三张教学插画上的实际预测。",
     "先点“只抬手”，停一下，再点“下蹲”。有同学问镜头只拍到上半身怎么办，就裁掉髋部，演示用肩宽往下估。接 3D 对战时可以问：真人和 RAYNOS-chan 蹲得不一样深，炮弹该放多高？游戏结合玩家站立时的胸口高度和虚拟角色站立、下蹲的实测范围，安排双方都能应对的弹道。",
     [
       "src/vision/poseTracker.ts#L157",
@@ -51,45 +51,45 @@ const notes = [
     "约 65 秒"
   ],
   [
-    "刚才我们用一个位置带动整颗豆子。到了小贝这里，一个数只管脸上的一个动作。看右下角的正面参考，再看大图的鼻尖。玩家转头，摄像头估出角度，Live2D 就按这个角度拉动脸颊和五官所在的网格，画里的脸看起来也转了过去。\n\n再看半眨眼。左边读到玩家左眼闭合四成，右边的小贝眼皮还张开着。我们的程序把闭合幅度放大到 54%，所以小贝眼睛还张开 46%。只切换镜像，这两个数都没变，变的是接收信号的那只眼。",
-    "先指着大小两张脸对照鼻尖，然后点“半眨左眼”，切换镜像。切到“张嘴”可再看一个独立参数。",
+    "刚才人体模型给我们一个位置。现在我眨一下左眼，你觉得人脸模型会给游戏什么？它先定位脸部特征，再估计各种表情的强度。其中有一个数，专门表示左眼闭合的程度。这个数越高，模型估计的闭眼动作越强。\n\n先看中间这一档，假设模型给出 0.40。游戏把它放大 1.35 倍，再从 1 里减掉，得到开眼参数 0.46。拖到闭眼，小贝的眼皮就合上了。现在再切镜像：同一个左眼分数，可以驱动小贝另一侧的眼皮。",
+    "从默认的“眨左眼”开始，把滑块从中间拨到两端，再拨回中间。切换镜像，指出分数保持相同而角色换了眼。转头和张嘴留作追问。",
     [
       "src/mirror/capture.ts#L100",
       "src/mirror/motion.ts#L72",
       "src/mirror/avatar.ts#L173"
     ],
-    "约 60 秒"
+    "约 65 秒"
   ],
   [
-    "这次看索尼的 3D 对手。沿着虚线看，A 是离对手最近的一颗，她选了 A。现在就能得分了吗？先别急，得看看手实际到了哪里。\n\n看挥击定格上的两个手掌点。游戏用虚拟相机算出它们在平面赛场上的位置。这一步叫投影。有了两个屏幕坐标，就能用刚才的挥球规则检查：双掌合拢了吗？中点碰到豆了吗？这一帧两个条件都满足，对手得一分。",
-    "用光标指起点和豆 A。点“看她挥手”，指向双掌中点，最后点“核对得分”。",
+    "真人挥球时，手的位置来自摄像头。RAYNOS-chan 有自己的三维骨架。怎样让两者用上同一套碰撞规则？看她挥手的这一帧：虚拟相机把三维手掌位置投影成屏幕上的两个点。两掌合拢，中点扫到豆子，规则就判这一分。",
+    "点“看她挥手”，指着双掌中点说出“三维位置变成赛场坐标”，再点“核对得分”。",
     [
       "src/engine/computerRival.ts#L59",
       "src/sports/SportsActor.ts#L325",
       "src/modes/swing/swingMode.ts#L243"
     ],
-    "约 65 秒"
+    "约 30 秒"
   ],
   [
-    "我问小贝“一局能玩多久？”这句话先被录下来，语音识别把它写成文字。游戏还知道我有没有开局：开局前可以告诉我有哪些时长，比赛中可以告诉我还剩多少秒。\n\n文字有了，再把回复合成声音。听听这句原声，留意她数到“六十”时的嘴。播放器不断量一小段声音有多响，再用这个数控制张口大小。把录音停在一个间隙，嘴就收小了。这里大家可以拖着同一段录音慢慢看。",
-    "依次点“听清问题”“按局况回答”“听声看口型”。播放原声，再停下并拖过一处波形较低的位置。",
+    "刚才小贝眨眼，输入来自画面。现在听她回答“一局能玩多久”。这次输入换成声音：录音转成文字，回答合成语音；播放时的响度又控制她张嘴的幅度。",
+    "点“听声看口型”，试听一句即可。",
     [
       "src/mirror/CompanionChat.tsx#L331",
       "src/mirror/companionDialogue.ts#L192",
       "src/mirror/companionPcm.ts#L31",
       "src/mirror/avatar.ts#L178"
     ],
-    "约 45 秒"
+    "约 15 秒"
   ],
   [
-    "假设玩家体重 75 公斤，玩了 90 秒闪避。游戏给闪避设的强度系数是 4.8，乘上体重，再乘运动小时数，估出来是 9 千卡。可 9 千卡有多少？我们挑右边的草莓算一遍。\n\n游戏把一颗草莓按 12 克算，热量约 3.84 千卡。9 除以 3.84，屏幕上就是约 2.3 颗。把时长缩短到 60 秒，再看草莓：现在是 6 千卡，约 1.6 颗。旁边的香蕉和冰淇淋，也是用这同一份热量各算一次。",
-    "按闪避、75 公斤、90 秒开讲。只把时长改到 60 秒，指给大家看千卡和草莓份量怎样一起变。",
+    "最后看一眼运动反馈。体重 75 公斤、闪避 90 秒，按游戏设定的运动强度估算是 9 千卡。一颗草莓按 3.84 千卡换算，画面上就出现了 2.3 颗。",
+    "保持默认设置，指一下千卡和草莓，随后翻到实机。",
     [
       "src/rewards/grading.ts#L37",
       "src/components/FoodEnergy.tsx#L7",
       "src/components/FoodEnergy.tsx#L21"
     ],
-    "约 45 秒"
+    "约 15 秒"
   ],
   [
     "现在打开游戏，把刚才那道题交给真人来做。先合拢双手，带着黄豆横扫一下。再到闪避场，站直只挥手，接着蹲一下。大家帮我观察：哪一下动了手，哪一下才带走了蓝豆？",
@@ -121,21 +121,21 @@ function choices(attribute, onSelect) {
   });
 }
 
-// Normalized detector output is represented by a fixed teaching pose.
-const bodyPoints=[[110,63],[114,58],[117,58],[120,59],[106,58],[103,59],[100,60],[124,64],[96,65],[113,69],[105,69],
-  [131,91],[87,91],[146,114],[66,130],[155,123],[58,156],[157,119],[54,158],[161,121],[57,163],[159,126],[61,159],
-  [125,165],[94,165],[136,215],[79,214],[143,270],[75,270],[140,274],[78,274],[153,277],[66,277]];
+// Each recording contains 33 predictions from the game’s pose model in the source artwork’s pixel space.
 const bodyLinks=[[0,1,2,3,7],[0,4,5,6,8],[9,10],[11,12,24,23,11],[11,13,15,17,19,15,21],[12,14,16,18,20,16,22],[23,25,27,29,31,27],[24,26,28,30,32,28]];
+function projectAthlete(pose,x,y,scale) {
+  return athletePoses[pose].map(([px,py])=>[x+px*scale,y+py*scale]);
+}
+function drawAthlete(parent, pose, x, y, scale) {
+  svgElement('image',{href:'assets/vision/athlete-'+pose+'.webp',x,y,width:450*scale,height:720*scale},parent);
+  return projectAthlete(pose,x,y,scale);
+}
 const bodyMap=$('#body-map');
-svgElement('path',{d:'M43 69V40H66M148 40H174V65M43 256V283H64M151 283H174V260',fill:'none',stroke:'#7994a6','stroke-width':2},bodyMap);
-svgElement('ellipse',{cx:109,cy:61,rx:18,ry:22,fill:'#526980',stroke:'#7f95a8','stroke-width':1},bodyMap);
-svgElement('polygon',{points:'87,91 131,91 125,165 94,165',fill:'#425c72'},bodyMap);
-
-for(const indices of bodyLinks) lineSvg(bodyMap,indices.map(i=>bodyPoints[i]),'#8da9be',3);
-bodyPoints.forEach((point,i)=>dotSvg(bodyMap,point,[15,17,19].includes(i)?3.5:2.6,[15,17,19].includes(i)?cvColors.yellow:cvColors.cyan));
-dotSvg(bodyMap,[157,122],14,'none',{stroke:cvColors.yellow,'stroke-width':2,'stroke-dasharray':'4 3'});
-labelSvg(bodyMap,109,308,'33 个点',{'text-anchor':'middle',fill:cvColors.cyan});
-const wrist=[355,273],indexTip=[298,81],pinkyTip=[437,116],magnification=2450;
+const zoomPoints=drawAthlete(bodyMap,'wave',37,28,.37);
+dotSvg(bodyMap,zoomPoints[15],11,'none',{stroke:cvColors.yellow,'stroke-width':3});
+lineSvg(bodyMap,[zoomPoints[15],[208,53],[235,53]],cvColors.yellow,2,{'stroke-dasharray':'4 4'});
+labelSvg(bodyMap,119,321,'左手腕 · 15 号',{'text-anchor':'middle',fill:cvColors.cyan});
+const wrist=[370,243],indexTip=[403,37],pinkyTip=[270,93],magnification=2450;
 function palmInput([x,y],visibility) {
   return {x:.5+(x-wrist[0])/magnification,y:.5+(y-wrist[1])/magnification,visibility};
 }
@@ -147,14 +147,14 @@ function showPalm(state) {
   const sample = VisionRules.stableSwingPalm(...points.map((point,i)=>palmInput(point,quality[i])));
   const inputs=$('#finger-measures'), out=$('#palm-mark');
   inputs.replaceChildren(); out.replaceChildren();
-  const labels = [[wrist,[291,293],[253,293],'手腕'],[indexTip,[268,66],[238,66],'食指'],[pinkyTip,[466,99],[494,99],'小指']];
+  const labels = [[wrist,[304,284],[279,284],'手腕'],[indexTip,[435,36],[462,36],'食指'],[pinkyTip,[250,102],[224,102],'小指']];
   labels.forEach(([point,elbow,end,name],i)=>{
     const reliable=quality[i]>.5, color=reliable?cvColors.cyan:'#a5b0bd';
     if(i>0) lineSvg(inputs,[wrist,point],color,2,{'stroke-dasharray':'5 6',opacity: reliable ? .85 : .25});
     if(!reliable) svgElement('rect',{x:point[0]-19,y:point[1]-17,width:38,height:34,rx:4,fill:'#233142',stroke:color,'stroke-dasharray':'4 3'},inputs);
     dotSvg(inputs,point,6,reliable?color:'none',{stroke:color,'stroke-width':2});
     lineSvg(inputs,[point,elbow,end],color,1.8);
-    labelSvg(inputs,end[0],end[1]-7,name,{fill:color,'text-anchor':i===2?'start':'end'});
+    labelSvg(inputs,end[0],end[1]-7,name,{fill:color,'text-anchor':i===1?'start':'end'});
   });
   if(sample.valid){
     const palm=[wrist[0]+(sample.nx-.5)*magnification,wrist[1]+(sample.ny-.5)*magnification];
@@ -174,67 +174,62 @@ function showPalm(state) {
 }
 choices('fingers',showPalm); showPalm('clear');
 
-const bodyPoses={
-  stand:{leftShoulder:[166,110],rightShoulder:[248,106],leftHip:[180,223],rightHip:[237,220],leftElbow:[149,159],rightElbow:[264,157],leftWrist:[134,195],rightWrist:[278,195],leftKnee:[172,285],rightKnee:[248,284]},
-  wave:{leftShoulder:[166,110],rightShoulder:[248,106],leftHip:[180,223],rightHip:[237,220],leftElbow:[124,108],rightElbow:[264,157],leftWrist:[111,50],rightWrist:[278,195],leftKnee:[172,285],rightKnee:[248,284]},
-  crouch:{leftShoulder:[164,172],rightShoulder:[246,168],leftHip:[176,269],rightHip:[233,266],leftElbow:[137,203],rightElbow:[272,198],leftWrist:[123,228],rightWrist:[284,223],leftKnee:[143,292],rightKnee:[269,289]}
-};
 const mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];
-let bodyFrame=0,shownBody=bodyPoses.stand;
+const chestFrames={};
+for(const pose of ['stand','wave','crouch']){
+  const layer=svgElement('g',{opacity:pose==='stand'?1:0},$('#chest-art'));
+  chestFrames[pose]={layer,points:drawAthlete(layer,pose,92,6,.49)};
+}
 function drawTorso(pose){
-  const g=$('#chest-figure');g.replaceChildren();
-  const {leftShoulder:ls,rightShoulder:rs,leftHip:lh,rightHip:rh,leftElbow:le,rightElbow:re,leftKnee:lk,rightKnee:rk,leftWrist:lw,rightWrist:rw}=pose;
+  const g=$('#chest-overlay');g.replaceChildren();
+  for(const [key,frame] of Object.entries(chestFrames))frame.layer.setAttribute('opacity',key===pose?'1':'0');
+  const pts=chestFrames[pose].points;
+  const [ls,rs]=[pts[11],pts[12]], [lh,rh]=[pts[23],pts[24]];
   const s=mid(ls,rs),h=mid(lh,rh),ratio=VisionRules.TRACKING_CONFIG.chestShoulderToHipRatio;
   const cropped=$('#crop-hips').checked;
-  const width=Math.hypot((ls[0]-rs[0])/570,(ls[1]-rs[1])/375);
-  const offset=width*.36*375;
+  const width=Math.hypot((ls[0]-rs[0])/(900*.49),(ls[1]-rs[1])/(720*.49));
+  const offset=width*.36*720*.49;
   const chest=cropped?[s[0],s[1]+offset]:[s[0]+(h[0]-s[0])*ratio,s[1]+(h[1]-s[1])*ratio];
-  lineSvg(g,[[65,345],[307,345]],'#bac6c8',2);
-  for(const [a,b,c] of [[lh,lk,[162,340]],[rh,rk,[253,340]]]){
-    lineSvg(g,[a,b,c],cvColors.ink,17);lineSvg(g,[a,b,c],'#557785',10);
-  }
-  svgElement('polygon',{points:[ls,rs,rh,lh].map(p=>p.join(',')).join(' '),fill:'#a9dedb',stroke:cvColors.ink,'stroke-width':4},g);
-  lineSvg(g,[[s[0],s[1]-10],[s[0],s[1]+1]],cvColors.ink,12);
-  dotSvg(g,[s[0],s[1]-34],24,'#f4cda9',{stroke:cvColors.ink,'stroke-width':4});
-  for(const [a,b,c] of [[ls,le,lw],[rs,re,rw]]){
-    lineSvg(g,[a,b,c],cvColors.ink,13);lineSvg(g,[a,b,c],'#f4cda9',7);
-    dotSvg(g,c,6,cvColors.white,{stroke:cvColors.ink,'stroke-width':2});
+  if(pose!=='stand' && !cropped){
+    const baseline=chestFrames.stand.points;
+    const shoulderY=(baseline[11][1]+baseline[12][1])/2, hipY=(baseline[23][1]+baseline[24][1])/2;
+    const restY=shoulderY+(hipY-shoulderY)*ratio;
+    lineSvg(g,[[16,restY],[306,restY]],'#71687b',1.5,{'stroke-dasharray':'4 5'});
+    labelSvg(g,16,restY-7,'站立时胸口',{fill:'#59465a','font-size':15});
   }
   if(cropped){
     const edge=Math.min(lh[1],rh[1])-24;
-    svgElement('rect',{x:48,y:edge,width:267,height:350-edge,fill:'#f0ede2',opacity:.98},g);
-    lineSvg(g,[[48,edge],[315,edge]],'#536477',2,{'stroke-dasharray':'6 5'});
+    svgElement('rect',{x:48,y:edge,width:275,height:375-edge,fill:'#f0ede2',opacity:.98},g);
+    lineSvg(g,[[48,edge],[323,edge]],'#536477',2,{'stroke-dasharray':'6 5'});
     labelSvg(g,171,edge+42,'髋部在画面外',{'text-anchor':'middle',fill:'#536477','font-size':18});
   }
   for(const [a,b] of (cropped?[[ls,rs]]:[[ls,rs],[lh,rh]]))lineSvg(g,[a,b],'#137f84',3);
   for(const point of (cropped?[ls,rs]:[ls,rs,lh,rh]))dotSvg(g,point,6,cvColors.cyan,{stroke:cvColors.ink,'stroke-width':2});
   if(!cropped) lineSvg(g,[s,h],cvColors.ink,2,{'stroke-dasharray':'5 5'});
   lineSvg(g,[s,chest],'#d43b77',5);dotSvg(g,chest,8,cvColors.pink,{stroke:cvColors.ink,'stroke-width':2});
-  const labels=cropped?[[s,'肩中点',-5],[chest,'胸口 · 肩宽估计',6]]:[[s,'肩中点',0],[chest,'胸口 · 30%',0],[h,'髋中点',3]];
-  for(const [p,name,shift] of labels){
-    lineSvg(g,[[p[0]+9,p[1]],[330,p[1]+shift]],name.startsWith('胸')?'#ae2863':'#71888b',1.7);
-    labelSvg(g,340,p[1]+6+shift,name,{fill:name.startsWith('胸')?'#ae2863':cvColors.ink,'font-size':21});
+  const labels=cropped?[[s,'肩中点'],[chest,'胸口 · 肩宽估计']]:[[s,'肩中点'],[chest,'胸口 · 30%'],[h,'髋中点']];
+  let previousY=0;
+  for(const [p,name] of labels){
+    const labelY=Math.max(p[1],previousY+30);
+    previousY=labelY;
+    lineSvg(g,[[p[0]+9,p[1]],[290,p[1]],[324,labelY]],name.startsWith('胸')?'#ae2863':'#71888b',1.7);
+    labelSvg(g,334,labelY+6,name,{fill:name.startsWith('胸')?'#ae2863':cvColors.ink,'font-size':21});
   }
-  g.dataset.chestY=chest[1].toFixed(1);
+  $('#chest-figure').dataset.chestY=chest[1].toFixed(1);
   const amount=cropped?offset.toFixed(1):'('+h[1].toFixed(1)+' − '+s[1].toFixed(0)+') × 30%';
   $('#chest-math').textContent='纵坐标向下　'+s[1].toFixed(0)+' + '+amount+' ≈ '+chest[1].toFixed(1)+' px';
 }
 function setBody(mode){
-  cancelAnimationFrame(bodyFrame);
-  const from=shownBody,to=bodyPoses[mode],start=performance.now();
-  $('#chest-reading').textContent=$('#crop-hips').checked?'看不到髋部，游戏就从肩中点向下估。在归一化图像坐标里，这段距离取肩宽的 36%。':{stand:'肩和髋各取一个中点。从肩中点朝髋中点走三成，粉点就在那里。',wave:'手腕抬起来了。两肩和两髋的位置都没变，所以粉点还在原处。',crouch:'身体蹲低，线段的两头一起往下，粉点也就低了。'}[mode];
-  function step(now){
-    const t=reduceMotion.matches?1:Math.min(1,(now-start)/430);
-    const u=t*t*(3-2*t);
-    shownBody=Object.fromEntries(Object.keys(to).map(k=>[k,from[k].map((v,j)=>v+(to[k][j]-v)*u)]));
-    drawTorso(shownBody);
-    if(t<1)bodyFrame=requestAnimationFrame(step);
-  }
-  if(reduceMotion.matches)step(start);else bodyFrame=requestAnimationFrame(step);
+  drawTorso(mode);
+  $('#chest-reading').textContent=$('#crop-hips').checked?'髋部看不见时，改从肩中点向下估。在归一化图像坐标中，这段距离取肩宽的 36%。':{
+    stand:'青点标出模型预测的两肩、两髋。肩中点往髋中点走三成，得到粉色胸口点。',
+    wave:'手腕已经举过头顶，肩与髋的高度变化很小。粉点只挪了一点。',
+    crouch:'肩和髋都降下来了。粉点跟着明显下移，闪避场里的蓝豆就随身体蹲低。'
+  }[mode];
 }
 choices('body',setBody);
 $('#crop-hips').addEventListener('change',()=>setBody($('[data-body][aria-pressed="true"]').dataset.body));
-drawTorso(shownBody);$('#chest-reading').textContent='肩和髋各取一个中点。从肩中点朝髋中点走三成，粉点就在那里。';
+setBody('stand');
 
 function moveRightPalm(){
   const right=Number($('#pair-slider').value);

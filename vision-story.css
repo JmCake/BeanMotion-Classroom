@@ -96,3 +96,9 @@
 #hand-prev:disabled { opacity:.35; }
 .hand-detail-link { color:#354f69; text-decoration:underline; text-underline-offset:5px; }
 #hand-detail { margin-top:12px; }
+.frame-copy .experiment-options { gap:7px; }
+.frame-copy .experiment-options button { padding:7px 10px; font-size:18px; }
+.frame-copy label+label { margin-left:12px; }
+.rig-copy #rig-blink-wrap { display:flex; align-items:center; gap:16px; font-size:18px; font-weight:700; margin:8px 0; }
+#rig-blink { width:144px; accent-color:#a43665; }
+.cv .rig-copy .rig-method { font-size:18px; margin-top:8px; }

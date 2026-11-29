@@ -30,7 +30,7 @@
       cue:'现在过去了 240 毫秒。右边的粉圈消失了，继续猜下去就有隔空吃豆的风险。左边还有手腕可以用。换到下一页：即使什么都没挡住，手停着时，点为什么也会晃？'
     }
   ];
-  const tipOffsets = [[-20,-77], [34,-62], [-42,-46]];
+  const tipOffsets = [[13,-76], [-24,-65], [9,-95]];
   const rect = GameRules.computeCoverRect(1280,720,1280,720,false);
   const drawScale = 1.5;
   const wristOrigin = [116,155];
@@ -61,16 +61,15 @@
       dotSvg(svg,wristOrigin,7,'none',{stroke:'#e0edf4','stroke-dasharray':'3 3'});
     }
     const hand = svgElement('g',{transform:'translate('+x+' '+y+')'},svg);
-    svgElement('path',{d:'M-25 43 -27 5 Q-39 -12 -44 -32 Q-58 -48 -48 -57 Q-42 -62 -34 -53 L-30 -47 -31 -72 Q-32 -88 -21 -89 Q-14 -90 -10 -83 Q-8 -99 3 -98 Q12 -98 15 -87 Q19 -98 29 -92 Q36 -89 36 -78 Q48 -83 53 -71 Q58 -58 51 -40 Q48 -20 25 2 L25 43Z',
-      fill:'#58748b',stroke:'#c4d8dd','stroke-width':3},hand);
-    svgElement('path',{d:'M-30 -47 Q-12 -57 -2 -45 M-10 -82 L-9 -68 M15 -86 L15 -69 M36 -78 L34 -65',fill:'none',stroke:'#aec5cb','stroke-width':2},hand);
+    svgElement('image',{href:'assets/vision/athlete-fist.webp',x:0,y:-124,width:112,height:166,
+      transform:'translate(59 0) scale(-1 1)'},hand);
     if (time === 0) {
       tipOffsets.slice(0,mode === 'swing' ? 2 : 3).forEach(([dx,dy])=>{
         lineSvg(hand,[[0,0],[dx,dy]],'#86e9e4',2,{'stroke-dasharray':'4 3'});
         dotSvg(hand,[dx,dy],5,'#86e9e4');
       });
     } else {
-      svgElement('rect',{x:-63,y:-106,width:129,height:75,rx:8,fill:'#34475c',stroke:'#bec8d1','stroke-width':2,'stroke-dasharray':'5 4'},hand);
+      svgElement('rect',{x:-63,y:-128,width:129,height:94,rx:8,fill:'#34475c',stroke:'#bec8d1','stroke-width':2,'stroke-dasharray':'5 4'},hand);
       labelSvg(hand,1,-83,'指尖被挡住',{'text-anchor':'middle','font-size':16});
     }
     dotSvg(hand,[0,0],6,'#243750',{stroke:'white','stroke-width':2.5});

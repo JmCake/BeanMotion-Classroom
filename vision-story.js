@@ -1,64 +1,58 @@
 'use strict';
 
-const framePoints = bodyPoints.map(([x,y])=>[(x-110)*2.35+300,(y-40)*1.21+18]);
 let frameLayer = 'image';
 function renderCameraFrame() {
-  const svg = $('#frame-view');
+  const svg=$('#frame-view');
   svg.replaceChildren();
-  const mapped = frameLayer === 'map';
-  const skeleton = frameLayer !== 'image';
-  const reflected = mapped && $('#frame-flip').checked;
-  const subject = svgElement('g',reflected ? {transform:'translate(600 0) scale(-1 1)'} : {},svg);
-  const shoulder=framePoints[11],hip=framePoints[23],head=framePoints[0];
-  for(const [a,b,c] of [[23,25,27],[24,26,28]]) {
-    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#192944',21);
-    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#586c96',14);
+  const pose=$('#frame-motion').checked?'stand':'wave';
+  const mapped=frameLayer==='map', skeleton=mapped||frameLayer==='pose';
+  const reflected=mapped && $('#frame-flip').checked;
+  const subject=svgElement('g',reflected?{transform:'translate(600 0) scale(-1 1)'}:{},svg);
+  const points=drawAthlete(subject,pose,192,6,.45);
+  const [x,y]=points[15];
+  if(frameLayer==='region'){
+    svgElement('rect',{x:203,y:5,width:184,height:327,rx:7,fill:'none',stroke:'#176b70','stroke-width':2.5,'stroke-dasharray':'8 5'},svg);
+    labelSvg(svg,399,38,'人体区域示意',{fill:'#195b63','font-size':17});
   }
-  for (const [a,b,c] of [[11,13,15],[12,14,16]]) {
-    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#192944',15);
-    lineSvg(subject,[framePoints[a],framePoints[b],framePoints[c]],'#efb799',10);
-    dotSvg(subject,framePoints[c],8,'#efb799',{stroke:'#192944','stroke-width':2});
+  if(skeleton){
+    for(const ids of bodyLinks)lineSvg(subject,ids.map(i=>points[i]),'#0c5261',2);
+    points.forEach((pt,i)=>dotSvg(subject,pt,i<11?1.7:2.9,'#9bf5e8',{stroke:'#14394d','stroke-width':1}));
+    dotSvg(subject,points[15],7,'#ff77a8',{stroke:'#18243c','stroke-width':2});
+    const wristX=reflected?600-x:x;
+    lineSvg(svg,[[wristX+9,y],[423,y],[440,107]],'#ab3d66',1.5,{'stroke-dasharray':'4 4'});
+    const [sourceX,sourceY]=athletePoses[pose][15];
+    const inset=svgElement('svg',{x:440,y:62,width:130,height:116,viewBox:[sourceX-50,sourceY-45,100,90].join(' ')},svg);
+    svgElement('rect',{x:sourceX-50,y:sourceY-45,width:100,height:90,fill:'#fff6da'},inset);
+    const zoom=svgElement('g',reflected?{transform:'translate('+2*sourceX+' 0) scale(-1 1)'}:{},inset);
+    drawAthlete(zoom,pose,0,0,1);dotSvg(zoom,[sourceX,sourceY],5,'#ff77a8',{stroke:'#18243c','stroke-width':1.6});
+    svgElement('rect',{x:440,y:62,width:130,height:116,fill:'none',stroke:'#192944','stroke-width':2},svg);
+    labelSvg(svg,505,205,'左腕 · 15 号',{fill:'#702142','text-anchor':'middle','font-size':19});
+    if(mapped)lineSvg(svg,[[wristX,318],[wristX,y],[46,y]],'#a23c69',1.5,{'stroke-dasharray':'5 5'});
   }
-  svgElement('path',{d:'M'+framePoints[12].join(' ')+' Q300 '+(shoulder[1]-12)+' '+shoulder.join(' ')+' L'+hip.join(' ')+' Q300 '+(hip[1]+10)+' '+framePoints[24].join(' ')+'Z',fill:'#ffcb3b',stroke:'#162740','stroke-width':3},subject);
-  svgElement('ellipse',{cx:head[0],cy:head[1],rx:26,ry:24,fill:'#edba9f',stroke:'#1c2944','stroke-width':3},subject);
-  svgElement('path',{d:'M276 45q-4-30 25-29q26 1 23 26q-14-5-18-13q-6 12-30 16Z',fill:'#26324c'},subject);
-  if (skeleton) {
-    for (const ids of bodyLinks) lineSvg(subject,ids.map(i=>framePoints[i]),'#135864',2.4);
-    framePoints.forEach((pt,i)=>dotSvg(subject,pt,mapped&&i===15?7:3.4,mapped&&i===15?'#ff79af':'#8df5e3',{stroke:'#15354b','stroke-width':1.3}));
-  }
-  if (!skeleton) {
-    svgElement('rect',{x:159,y:12,width:293,height:308,rx:8,fill:'none',stroke:'#237774','stroke-width':2,'stroke-dasharray':'10 5'},svg);
-    labelSvg(svg,459,37,'人体区域',{fill:'#255759','font-size':19});
-  }
-  const [x,y] = framePoints[15], nx=x/600, ny=y/338;
+  const nx=x/600,ny=y/338;
   const rect=rules.computeCoverRect(600,338,1200,676,reflected);
   const point=rules.mapNormalizedVideoToCanvas(nx,ny,rect);
-  if(mapped){
-    const wx=point.x/2;
-    svgElement('path',{d:'M'+wx+' '+y+'V310M'+wx+' '+y+'H55',fill:'none',stroke:'#9c365c','stroke-width':1.7,'stroke-dasharray':'6 5'},svg);
-    const right=wx>300, stop=wx+(right?39:-39);
-    lineSvg(svg,[[wx,y],[stop,y-25]],'#8e244c',2);
-    labelSvg(svg,stop+(right?5:-5),y-26,'左腕 #15',{fill:'#702142','text-anchor':right?'start':'end','font-size':18});
-  }
-  const positionPct=Math.round((reflected?1-nx:nx)*100);
   const info={
-    image:['先在画面里找到人','框里的人由许多像素组成。姿态模型在这个区域里估计肩、肘和手腕的位置。','这张图里能看见手腕，还没有标出坐标。'],
-    pose:['15 号点代表本人的左腕','模型用固定编号标记身体部位。肩膀、手肘、手腕各有各的编号，抬手时变的是坐标。','这套人体模型一次给出 33 个关键点。'],
-    map:[reflected?'镜像后，左腕到了画面左侧':'左腕在画面右侧','从画面左边往右量，手腕在图宽的约 '+positionPct+'% 处。切换镜像，留意哪个坐标变了。','赛场 1200 × 676　·　左腕 ('+Math.round(point.x)+', '+Math.round(point.y)+') px']
+    image:['摄像头交来一幅图','先找一找她自己的左手腕。游戏收到的只是像素，还要从这张图里估出手腕的位置。','两张动作插画都已送进原游戏使用的人体姿态模型。'],
+    region:['先定位人，再估计关节','MediaPipe 先定位人体，再让关键点模型分析人体区域。预训练模型从带位置标注的样本中学会了估计关节的位置。','虚框演示模型关注的区域。下一步叠上这张插画的实际预测。'],
+    pose:['模型给出了 33 个位置','粉点是 15 号，也就是她自己的左腕。换到另一帧，看粉点会不会跟着手腕走。','模型输出的左腕可见性分数为 '+athletePoses[pose][15][2].toFixed(2)+'。'],
+    map:['把预测位置放进赛场','在这幅教学画面里，手腕在图宽的约 '+Math.round((reflected?1-nx:nx)*100)+'% 处。打开镜像，观察左右位置和高度。','赛场 1200 × 676　·　左腕 ('+Math.round(point.x)+', '+Math.round(point.y)+') px']
   }[frameLayer];
   $('#frame-title').textContent=info[0];$('#frame-copy').textContent=info[1];$('#frame-read').textContent=info[2];$('#frame-flip-wrap').hidden=!mapped;
-  svg.dataset.markers = String(skeleton ? framePoints.length : 0);
+  svg.dataset.markers = String(skeleton ? points.length : 0);
 }
 choices('frame',value=>{frameLayer=value;renderCameraFrame();});
 $('#frame-flip').addEventListener('change',renderCameraFrame);
+$('#frame-motion').addEventListener('change',renderCameraFrame);
 renderCameraFrame();
 
-let rigAction = 'turn';
+let rigAction = 'blink';
 function renderRig() {
   const mirrored = $('#rig-mirror').checked;
   const angle = 20*Math.PI/180;
   const matrix = [Math.cos(angle),0,-Math.sin(angle),0,0,1,0,0,Math.sin(angle),0,Math.cos(angle),0,0,0,0,1];
-  const input = rigAction === 'blink' ? [{categoryName:'eyeBlinkLeft',score:.4}] : [{categoryName:'jawOpen',score:.625}];
+  const blinkScore = [0,.4,1][Number($('#rig-blink').value)];
+  const input = rigAction === 'blink' ? [{categoryName:'eyeBlinkLeft',score:blinkScore}] : [{categoryName:'jawOpen',score:.625}];
   const pose=VisionRules.facePose(rigAction==='turn'?matrix:undefined,rigAction==='turn'?[]:input,mirrored);
   let title,copy,reading,setting,asset,caption;
   if(rigAction==='turn'){
@@ -68,8 +62,12 @@ function renderRig() {
   } else if(rigAction==='blink'){
     const side=mirrored?'右眼':'左眼';
     const openness=mirrored?pose.ParamEyeROpen:pose.ParamEyeLOpen;
-    title='眼皮可以停在半途';copy='玩家左眼的闭合分数是 0.40。程序乘以 1.35，得到闭合 54%，小贝的眼睛就还张开 46%。';
-    reading='左眼闭合 40%';setting=side+'开 '+Math.round(openness*100)+'%';asset=(mirrored?'right':'left')+'-part';caption='切换镜像，比较两只眼 · 原模型定格';
+    title='模型给眨眼打一个强度分';
+    copy='人脸模型先定位脸部特征，再估计左眼闭合的强度。拖动下方的示例分数，看看小贝的眼皮怎样变化。';
+    reading='左眼闭合强度 '+blinkScore.toFixed(2);
+    setting=side+'开 '+Math.round(openness*100)+'%';
+    asset=blinkScore===0?'open':(mirrored?'right':'left')+(blinkScore===1?'':'-part');
+    caption='开眼参数 '+openness.toFixed(2)+' · 原模型定格';
   } else {
     title='再看同一张脸上的嘴';copy='下巴张得越开，面部模型给的分数越高。这次是 0.625，乘以游戏设定的 1.6，正好让嘴张到最大。';
     reading='张嘴分数 0.625';setting='张口 '+Math.round(pose.ParamA*100)+'%';asset='vowel-4';caption='嘴部参数达到上限 · 原模型定格';
@@ -77,9 +75,12 @@ function renderRig() {
   $('#rig-title').textContent=title;$('#rig-copy').textContent=copy;$('#rig-input').textContent=reading;$('#rig-output').textContent=setting;
   $('#rig-caption').textContent=caption;$('#rig-actor').src='assets/vision/mao-'+asset+'.webp';$('#rig-actor').alt='小贝模型：'+setting;
   $('#rig-mirror-wrap').hidden=rigAction==='mouth';
+  $('#rig-blink-wrap').hidden=rigAction!=='blink';
+  $('#rig-blink').setAttribute('aria-valuetext','闭眼强度 '+blinkScore.toFixed(2));
 }
 choices('rig',value=>{rigAction=value;renderRig();});
 $('#rig-mirror').addEventListener('change',renderRig);
+$('#rig-blink').addEventListener('input',renderRig);
 renderRig();
 
 const voiceText = {
