@@ -45,7 +45,7 @@ const deckExcerpts = {
       "explanation": "左手和右手各有一个追踪器。两边都读取各自的手腕、食指、小指和拇指。"
     },
     {
-      "name": "180 毫秒后发生什么",
+      "name": "180 毫秒的偏移保留期",
       "file": "src/vision/sequenceFistTracker.ts",
       "start": 84,
       "code": "    } else if (!this.offset || timestampMs < this.offset.t || timestampMs-this.offset.t > FIST_OFFSET_HOLD_MS) {\n      // The wrist alone does not establish where the fist is pointing.\n      // Never invent a long-lived hand center or switch to a wrist hitbox.\n      this.miss(); return;\n    }\n    const offset = this.offset;\n    if (!offset) return;\n    const raw = {x:wx+offset.x,y:wy+offset.y,t:timestampMs};",
@@ -68,7 +68,7 @@ const deckExcerpts = {
       "explanation": "用时间间隔和移动距离检查新位置。断开后，只有连续两次采样一致才重置滤波器，重新开始跟随。"
     },
     {
-      "name": "一次挥动怎样扫过豆子",
+      "name": "沿挥动路径检查碰撞",
       "file": "src/modes/swing/swingMode.ts",
       "start": 238,
       "code": "    // Swept segment-circle collision against all uneaten beans\n    const charR = this.getCharacterRadius();\n    const hits: Array<{ bean: SwingBeanEntity; t: number }> = [];\n\n    for (const bean of this.beans) {\n      if (bean.eaten) continue;\n      const t = segmentCircleCollisionTime(prev.x, prev.y, curr.x, curr.y, bean.x, bean.y, charR + bean.radius);\n      if (t !== null) {",

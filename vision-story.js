@@ -35,7 +35,7 @@ function renderCameraFrame() {
   const info={
     image:['摄像头交来一幅图','先找一找她自己的左手腕。游戏收到的只是像素，还要从这张图里估出手腕的位置。','两张动作插画都已送进原游戏使用的人体姿态模型。'],
     region:['先定位人，再估计关节','MediaPipe 先定位人体，再让关键点模型分析人体区域。预训练模型从带位置标注的样本中学会了估计关节的位置。','虚框演示模型关注的区域。下一步叠上这张插画的实际预测。'],
-    pose:['模型给出了 33 个位置','粉点是 15 号，也就是她自己的左腕。换到另一帧，看粉点会不会跟着手腕走。','模型输出的左腕可见性分数为 '+athletePoses[pose][15][2].toFixed(2)+'。'],
+    pose:['模型给出了 33 个位置','粉点是 15 号，也就是她自己的左腕。换到站立帧，粉点随手腕落到髋旁，编号仍是 15。','模型输出的左腕可见性分数为 '+athletePoses[pose][15][2].toFixed(2)+'。'],
     map:['把预测位置放进赛场','在这幅教学画面里，手腕在图宽的约 '+Math.round((reflected?1-nx:nx)*100)+'% 处。打开镜像，观察左右位置和高度。','赛场 1200 × 676　·　左腕 ('+Math.round(point.x)+', '+Math.round(point.y)+') px']
   }[frameLayer];
   $('#frame-title').textContent=info[0];$('#frame-copy').textContent=info[1];$('#frame-read').textContent=info[2];$('#frame-flip-wrap').hidden=!mapped;
@@ -57,13 +57,13 @@ function renderRig() {
   let title,copy,reading,setting,asset,caption;
   if(rigAction==='turn'){
     const yaw=Math.round(pose.ParamAngleX);
-    title='看鼻尖相对帽檐的位置';copy='模型先估计玩家偏离正面多少度，再让小贝转过相应的角度。试试镜像，看看她转向哪边。';
+    title='看鼻尖相对帽檐的位置';copy='模型先估计玩家偏离正面多少度，再让小贝转过相应的角度。切换镜像后，小贝的转头方向随之反转。';
     reading='转头 +20°';setting=(yaw>0?'+':'')+yaw+'°';asset=yaw>0?'turn-pos':'turn-neg';caption='对照鼻尖和脸颊 · 原模型定格';
   } else if(rigAction==='blink'){
     const side=mirrored?'右眼':'左眼';
     const openness=mirrored?pose.ParamEyeROpen:pose.ParamEyeLOpen;
     title='模型给眨眼打一个强度分';
-    copy='人脸模型先定位脸部特征，再估计左眼闭合的强度。拖动下方的示例分数，看看小贝的眼皮怎样变化。';
+    copy='人脸模型先定位脸部特征，再估计左眼闭合的强度。拖高闭眼分数，小贝的眼皮就会合拢。';
     reading='左眼闭合强度 '+blinkScore.toFixed(2);
     setting=side+'开 '+Math.round(openness*100)+'%';
     asset=blinkScore===0?'open':(mirrored?'right':'left')+(blinkScore===1?'':'-part');
@@ -85,7 +85,7 @@ renderRig();
 
 const voiceText = {
   listen:['这句话先变成一行字','点语音输入时，游戏录下玩家的声音，交给语音识别。识别出的这行文字会送去提问。','本例识别出的问题　“一局能玩多久？”'],
-  reply:['什么时候问，会影响答案','游戏把对局信息和问题一起交给回复模块。开局前能说有哪些时长，比赛中还能说这一局剩多少秒。','这次提问发生在开局前。'],
+  reply:['回复会用到当前对局状态','游戏把对局信息和问题一起交给回复模块。开局前能说有哪些时长，比赛中还能说这一局剩多少秒。','这次提问发生在开局前。'],
   speak:['把录音停在两个词之间','在线回复可以合成语音，分段播放。播放器一小段一小段地量声音的响度，再用它控制小贝的嘴张多大。','拖到波形高处，再拖到平坦处，对照小贝的嘴。']
 };
 const clip=$('#voice-clip'),scrub=$('#voice-scrub'),wave=$('#voice-wave');

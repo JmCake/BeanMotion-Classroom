@@ -48,7 +48,7 @@
       <div class="hero-copy">
         <div class="kicker"><span></span> ENGINE LAB <em>/</em> 计算机视觉</div>
         <h1 class="cover-type"><span>MOTION</span><span>ENGINE<span class="period">.</span></span></h1>
-        <h2>举起一只手，游戏怎么知道？</h2>
+        <h2>用身体动作控制游戏</h2>
         <p>在 BeanMotion 里，一次挥球从摄像头找到手腕开始。</p>
         <div class="cover-action"><button class="primary" data-go="1"><i data-icon="play"></i> 开始展示</button><small>或按 <kbd>→</kbd> 翻页</small></div>
       </div>
@@ -64,20 +64,20 @@
       </div>
     </section>
     <section class="slide map-slide" data-name="项目功能全景" hidden>
-      <div class="page-heading"><div class="kicker"><span></span> CLUB GUIDE <em>/</em> 项目功能全景</div><h2>BeanMotion 运动馆里有什么<span class="pink-ink">？</span></h2></div>
+      <div class="page-heading"><div class="kicker"><span></span> CLUB GUIDE <em>/</em> 项目功能全景</div><h2>BeanMotion <span class="pink-ink">运动馆</span></h2></div>
       <div class="route-board club-map"><svg class="route-art" viewBox="0 0 1320 300" preserveAspectRatio="none" aria-hidden="true"><path class="route-shadow" d="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1380"/><path class="route-road" d="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1380"/><path class="route-lane" d="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1380"/><g><image href="assets/swing-run.webp" x="-22" y="-35" width="48" height="48"/><animateMotion id="route-run" begin="indefinite" dur="2.7s" fill="freeze" path="M-40 170H95C185 170 181 86 280 86H320C416 86 418 187 512 187H550C633 187 640 85 727 85H770C870 85 866 187 966 187H1000C1110 187 1100 88 1195 88H1295"/></g></svg>
         <div class="club-stations" role="group" aria-label="选择功能，在本页查看介绍"><button class="station" data-feature="0" aria-controls="feature-detail" aria-pressed="true" style="left:8%;top:141px"><span class="station-pin">01</span><b>体感挑战</b><small>挥球 · 顺序 · 闪避</small></button><button class="station" data-feature="1" aria-controls="feature-detail" aria-pressed="false" style="left:23%;top:57px"><span class="station-pin">02</span><b>对战擂台</b><small>双人联机 · 3D 对手</small></button><button class="station" data-feature="2" aria-controls="feature-detail" aria-pressed="false" style="left:40%;top:158px"><span class="station-pin">03</span><b>小贝陪玩</b><small>Live2D 数字人</small></button><button class="station" data-feature="3" aria-controls="feature-detail" aria-pressed="false" style="left:57%;top:56px"><span class="station-pin">04</span><b>比赛回放</b><small>录像 · 十秒高光</small></button><button class="station" data-feature="4" aria-controls="feature-detail" aria-pressed="false" style="left:74%;top:158px"><span class="station-pin">05</span><b>成长奖励</b><small>经验 · 能量豆 · 卡钻</small></button><button class="station" data-feature="5" aria-controls="feature-detail" aria-pressed="false" style="left:90%;top:59px"><span class="station-pin">06</span><b>热量换算</b><small>运动消耗 · 食物份量</small></button></div></div>
       <div id="feature-detail" class="feature-detail" aria-live="polite"><img id="feature-art" src="assets/swing-run.webp" alt=""><div><h3 id="feature-title"></h3><p id="feature-copy"></p></div><small>点选功能<br>原地查看</small></div>
     </section>
     <section class="slide frame-science" data-name="视觉起点 · 一帧里的 33 个点" hidden>
-  <div class="page-heading"><div class="kicker"><span></span> POSE LANDMARKER <em>/</em> 摄像头输入</div><h2>一张图里，<mark>模型怎样找到手腕？</mark></h2></div>
+  <div class="page-heading"><div class="kicker"><span></span> POSE LANDMARKER <em>/</em> 摄像头输入</div><h2>从一帧画面到<mark>33 个人体关键点</mark></h2></div>
   <div class="frame-layout"><figure class="camera-sheet"><figcaption><b>运动员动作样本</b><span>插画输入 · 模型实测</span></figcaption><svg id="frame-view" viewBox="0 0 600 338" role="img" aria-label="同一运动员的两张动作插画与姿态模型实测的 33 个关键点"></svg></figure>
   <div class="frame-copy"><div class="experiment-options" role="group" aria-label="观察这一帧"><button data-frame="image" aria-pressed="true">看原图</button><button data-frame="region" aria-pressed="false">定位人体</button><button data-frame="pose" aria-pressed="false">预测 33 点</button><button data-frame="map" aria-pressed="false">读出左腕</button></div>
   <h3 id="frame-title"></h3><p id="frame-copy"></p><output id="frame-read" aria-live="polite"></output><label id="frame-motion-wrap"><input type="checkbox" id="frame-motion"> 换成站立帧</label> <label id="frame-flip-wrap" hidden><input type="checkbox" id="frame-flip"> 镜像显示</label></div></div></section>
     <section class="slide cv cv-palm" data-name="手部追踪 · 掌心与拳心" data-source-commit="b441e9eef65d89d9e2554f03aa17cc89fb396e08" hidden>
       <div id="hand-lesson">
         <div class="kicker"><span></span> HAND TRACKING <em>/</em> 挥球与顺序吃豆</div>
-        <h2>只看得见手腕，<mark>豆子跟哪里？</mark></h2>
+        <h2>同一只手，<mark>两种控制点</mark></h2>
         <div class="hand-layout">
           <div class="hand-copy">
             <div class="hand-step"><b id="hand-number"></b><span id="hand-time"></span></div>
@@ -97,7 +97,7 @@
       </div>
       <div id="hand-zoom" hidden><button id="hand-return" class="hand-detail-link">← 回到两种玩法的对照</button>
       <div class="cv-intro"><div class="kicker"><span></span> POSE LANDMARKS <em>/</em> 挥球吃豆人</div>
-        <h2>遮住食指，<br><mark>掌心还找得到吗？</mark></h2>
+        <h2>从手腕和指尖<br><mark>估出掌心</mark></h2>
         <p>模型标出了手腕、食指和小指。游戏要用这三个位置，估出图里的黄色掌心。</p>
         <div class="experiment-options" role="group" aria-label="改变手部遮挡"><button data-fingers="clear" aria-pressed="true">全部清楚</button><button data-fingers="one" aria-pressed="false">挡住食指</button><button data-fingers="covered" aria-pressed="false">挡住两指</button><button data-fingers="wrist" aria-pressed="false">挡住手腕</button></div>
         <p class="observation" id="palm-reading" aria-live="polite"></p><figure class="shot-slot" data-shot="swing" data-file=""><div class="shot-paper"><span>实机截图待补</span></div><figcaption>挥球吃豆人 · 双手合拢</figcaption></figure>
@@ -118,9 +118,9 @@
 
       </div>
     </section>
-    <section class="slide trace-science" data-name="挥球 · 识别之后怎样防抖" hidden>
+    <section class="slide trace-science" data-name="挥球 · 手部轨迹防抖" hidden>
       <div class="page-heading"><div class="kicker"><span></span> ONE EURO FILTER <em>/</em> 挥球吃豆人</div>
-        <h2>手已经停了，<mark>黄豆怎么还在抖？</mark></h2></div>
+        <h2>根据手速<mark>调整平滑强度</mark></h2></div>
       <div class="trace-layout">
         <figure class="trace-monitor">
           <figcaption><b>双掌中点的横坐标</b><span>教学样本 · 每秒 30 帧</span></figcaption>
@@ -138,14 +138,14 @@
     <section class="slide cv cv-chest" data-name="闪避 · 胸口定位" hidden>
       <figure class="drawing chest-drawing"><figcaption><b>肩、髋与胸口</b><span>三个动作 · 模型实测</span></figcaption>
         <svg id="chest-figure" viewBox="0 0 570 375" role="img" aria-label="用肩中点、髋中点推算胸口，观察挥臂和下蹲的区别"><g id="chest-art"></g><g id="chest-overlay"></g></svg><figcaption class="math-reading" id="chest-math"></figcaption></figure>
-      <div class="cv-intro"><div class="kicker"><span></span> BODY GEOMETRY <em>/</em> 闪避吃豆人</div><h2>站着只挥手，<br><mark>蓝豆会跟着跑吗？</mark></h2>
-        <p>粉点是蓝豆跟随的位置。先让手腕抬高，再让整个人蹲下，观察哪一次带动了粉点。</p>
+      <div class="cv-intro"><div class="kicker"><span></span> BODY GEOMETRY <em>/</em> 闪避吃豆人</div><h2>从肩和髋的位置<br><mark>估计胸口高度</mark></h2>
+        <p>粉点标出胸口，虚线标出站立时的高度。抬手和下蹲时，两者的距离变化很不一样。</p>
         <div class="experiment-options" role="group" aria-label="切换身体动作"><button data-body="stand" aria-pressed="true">站好</button><button data-body="wave" aria-pressed="false">只抬手</button><button data-body="crouch" aria-pressed="false">下蹲</button></div>
         <label class="crop-mode"><input type="checkbox" id="crop-hips"> 只拍到上半身</label><p class="observation" id="chest-reading" aria-live="polite"></p><figure class="shot-slot" data-shot="dodge" data-file=""><div class="shot-paper"><span>实机截图待补</span></div><figcaption>闪避吃豆人 · 侧身或下蹲</figcaption></figure></div>
 
     </section>
-    <section class="slide puppet-science cv" data-name="面部视觉 · 眨眼怎样驱动小贝" hidden>
-  <div class="page-heading"><div class="kicker"><span></span> FACE LANDMARKER <em>/</em> 小贝的表情跟随</div><h2>我眨一下眼，<mark>模型读到了什么？</mark></h2></div>
+    <section class="slide puppet-science cv" data-name="面部视觉 · 眨眼与表情跟随" hidden>
+  <div class="page-heading"><div class="kicker"><span></span> FACE LANDMARKER <em>/</em> 小贝的表情跟随</div><h2>用眨眼强度<mark>带动小贝的眼皮</mark></h2></div>
   <div class="rig-layout"><div class="rig-copy"><div class="experiment-options" role="group" aria-label="选择玩家动作"><button data-rig="blink" aria-pressed="true">眨左眼</button><button data-rig="turn" aria-pressed="false">转头</button><button data-rig="mouth" aria-pressed="false">张嘴</button></div>
     <h3 id="rig-title"></h3><p id="rig-copy"></p><div class="rig-values"><div><small>人脸模型的输出示例</small><strong id="rig-input"></strong></div><b aria-hidden="true">→</b><div><small>传给小贝的数值</small><strong id="rig-output"></strong></div></div>
     <label id="rig-blink-wrap" for="rig-blink">示例闭眼强度 <input type="range" id="rig-blink" min="0" max="2" step="1" value="1" aria-label="对照睁眼、半闭和闭眼三个示例"></label>
@@ -153,15 +153,15 @@
     <p class="rig-method">Live2D 按开眼参数移动眼皮图层的网格，画里的小贝就眨了眼。</p></div>
     <figure class="rig-portrait"><div class="rig-photo"><img id="rig-actor" src="assets/vision/mao-turn-neg.webp" alt="小贝转头的原模型定格"><div class="rig-reference"><img src="assets/vision/mao-vowel-0.webp" alt="同一模型的正面放松姿态"><span>正面参考</span></div></div><figcaption id="rig-caption"></figcaption></figure></div><figure class="shot-slot" data-shot="pet" data-file=""><div class="shot-paper"><span>实机截图待补</span></div><figcaption>大厅 · 小贝动作跟随</figcaption></figure></section>
     <section class="slide club-slide featured-rival" data-name="索尼 3D 对手 · 从选豆到判分" hidden>
-  <div class="page-heading"><div class="kicker"><span></span> SPORTS RAYNOS-CHAN <em>/</em> 索尼 3D 对手 · 挥球</div><h2>对手瞄准了 A，<mark>这一分算了吗？</mark></h2></div>
+  <div class="page-heading"><div class="kicker"><span></span> SPORTS RAYNOS-CHAN <em>/</em> 索尼 3D 对手 · 挥球</div><h2>把三维手位<mark>投影到二维赛场</mark></h2></div>
   <div class="rival-layout"><figure class="rival-poster"><div class="rival-stage">
     <img id="solo-actor" src="assets/performers/idle.webp" alt="Sports RAYNOS-chan 的待机姿态">
     <svg id="solo-overlay" viewBox="0 0 100 100" preserveAspectRatio="none" aria-label="教学豆阵、目标和模型投影点" role="img"></svg></div>
     <figcaption>Sports RAYNOS-chan © Sony Corporation <span>原角色姿态 · 教学豆阵</span></figcaption></figure>
     <div class="rival-copy"><div class="experiment-options" role="group" aria-label="3D 对手决策"><button data-solo="aim" aria-pressed="true">看她选豆</button><button data-solo="swing" aria-pressed="false">看她挥手</button><button data-solo="score" aria-pressed="false">核对得分</button></div>
     <h3 id="solo-title"></h3><p id="solo-description"></p><p id="solo-reading" class="feature-result" aria-live="polite"></p></div></div></section>
-    <section class="slide voice-science" data-name="语音交互 · 声音怎样驱动嘴型" hidden>
-  <div class="page-heading"><div class="kicker"><span></span> 项目特色 <em>/</em> 小贝语音</div><h2>小贝说话时，<mark>嘴怎么跟上声音？</mark></h2></div>
+    <section class="slide voice-science" data-name="语音交互 · 响度与嘴型" hidden>
+  <div class="page-heading"><div class="kicker"><span></span> 项目特色 <em>/</em> 小贝语音</div><h2>小贝的嘴型<mark>跟随语音响度</mark></h2></div>
   <div class="voice-layout"><div class="voice-story"><div class="voice-question"><small>玩家 · 示例问题</small><strong>“一局能玩多久？”</strong></div>
     <div class="experiment-options" role="group" aria-label="查看语音链路"><button data-voice-step="listen" aria-pressed="true">① 听清问题</button><button data-voice-step="reply" aria-pressed="false">② 按局况回答</button><button data-voice-step="speak" aria-pressed="false">③ 听声看口型</button></div>
     <h3 id="voice-title"></h3><p id="voice-copy"></p><p id="voice-detail" class="feature-result" aria-live="polite"></p></div>
@@ -170,9 +170,9 @@
     <div id="voice-player" hidden><div class="wave-head"><label for="voice-scrub">录音响度</label><output id="mouth-value"></output></div><div class="sound-tape"><svg id="voice-wave" viewBox="0 0 500 42" preserveAspectRatio="none" aria-hidden="true"></svg><input type="range" id="voice-scrub" min="0" max="1000" step="1" value="0" aria-label="拖动查看录音时间与小贝嘴型"></div><div class="voice-transport"><button id="voice-play">▷ 听原声</button><output id="voice-time"></output></div></div>
     <div id="voice-hint">点“听声看口型”，可以试听，也可以拖到一句话中间。</div></figure></div><audio id="voice-clip" src="assets/vision/stella-duration.mp3" preload="metadata"></audio></section>
     <section class="slide club-slide" data-name="卡路里与食物份量" hidden>
-      <div class="page-heading"><div class="kicker"><span></span> 项目特色 <em>/</em> 运动消耗</div><h2>结算页的草莓，<mark>颗数从哪儿来？</mark></h2></div>
-      <div class="energy-layout"><div class="energy-settings"><h3>先估算这一局的消耗</h3><label for="energy-mode">每种玩法有自己的强度系数</label><select id="energy-mode"><option value="swing">挥球 · 4.2 MET</option><option value="sequence">顺序 · 3.8 MET</option><option value="dodge" selected>闪避 · 4.8 MET</option></select><label for="energy-time">这一局实际运动了多久 <output id="sec-value"></output></label><input id="energy-time" type="range" min="0" max="90" step="1" value="90"><label for="energy-weight">玩家填写的体重 <output id="kg-value"></output></label><input id="energy-weight" type="range" min="20" max="120" value="75"><p><b id="energy-formula"></b><br>一颗按 12 克计算，约 3.84 千卡。</p></div>
-      <div class="food-poster"><div class="energy-total"><span>本局估算</span><div><b id="kcal-value"></b> kcal</div></div><h3>同一份热量，分别能换算成多少？</h3><div class="food-servings"><figure><img src="assets/food/ice-cream.png" alt="香草冰淇淋"><figcaption>香草冰淇淋</figcaption><strong><output id="portion-ice-cream"></output><small>小勺</small></strong><div class="portion-meter" data-food-meter="ice-cream" aria-hidden="true"></div><span>5 克 / 勺</span></figure><figure><img src="assets/food/strawberry.png" alt="草莓"><figcaption>草莓</figcaption><strong><output id="portion-strawberry"></output><small>颗</small></strong><div class="portion-meter" data-food-meter="strawberry" aria-hidden="true"></div><span>12 克 / 颗</span></figure><figure><img src="assets/food/banana.png" alt="香蕉"><figcaption>香蕉</figcaption><strong><output id="portion-banana"></output><small>片</small></strong><div class="portion-meter" data-food-meter="banana" aria-hidden="true"></div><span>10 克 / 片</span></figure></div><p id="portion-scale"></p></div></div></section>
+      <div class="page-heading"><div class="kicker"><span></span> 项目特色 <em>/</em> 运动消耗</div><h2>把运动消耗<mark>换算成食物份量</mark></h2></div>
+      <div class="energy-layout"><div class="energy-settings"><h3>先估算这一局的消耗</h3><label for="energy-mode">每种玩法有自己的强度系数</label><select id="energy-mode"><option value="swing">挥球 · 4.2 MET</option><option value="sequence">顺序 · 3.8 MET</option><option value="dodge" selected>闪避 · 4.8 MET</option></select><label for="energy-time">本局运动时长 <output id="sec-value"></output></label><input id="energy-time" type="range" min="0" max="90" step="1" value="90"><label for="energy-weight">玩家填写的体重 <output id="kg-value"></output></label><input id="energy-weight" type="range" min="20" max="120" value="75"><p><b id="energy-formula"></b><br>一颗按 12 克计算，约 3.84 千卡。</p></div>
+      <div class="food-poster"><div class="energy-total"><span>本局估算</span><div><b id="kcal-value"></b> kcal</div></div><h3>同一份热量的三种食物换算</h3><div class="food-servings"><figure><img src="assets/food/ice-cream.png" alt="香草冰淇淋"><figcaption>香草冰淇淋</figcaption><strong><output id="portion-ice-cream"></output><small>小勺</small></strong><div class="portion-meter" data-food-meter="ice-cream" aria-hidden="true"></div><span>5 克 / 勺</span></figure><figure><img src="assets/food/strawberry.png" alt="草莓"><figcaption>草莓</figcaption><strong><output id="portion-strawberry"></output><small>颗</small></strong><div class="portion-meter" data-food-meter="strawberry" aria-hidden="true"></div><span>12 克 / 颗</span></figure><figure><img src="assets/food/banana.png" alt="香蕉"><figcaption>香蕉</figcaption><strong><output id="portion-banana"></output><small>片</small></strong><div class="portion-meter" data-food-meter="banana" aria-hidden="true"></div><span>10 克 / 片</span></figure></div><p id="portion-scale"></p></div></div></section>
     <section class="slide finale" data-name="实机接力" hidden>
       <div class="finish-copy"><div class="kicker"><span></span> LIVE DEMO <em>/</em> 实机接力</div><div class="finish-type">YOUR<br><span>MOVE!</span></div><h2>轮到身体上场了。</h2><p>合拢双手扫过豆阵，听小贝为你欢呼。<br>完整打完一局，再看奖励账本和食物换算。</p>
       <a class="primary" id="live-link" href="https://mentor-larger-permissions-advisors.trycloudflare.com/" target="_blank" rel="noopener noreferrer"><i data-icon="play"></i> 打开实机演示 <i data-icon="external"></i></a>
