@@ -139,7 +139,7 @@ function showPanel(kind){
   } else if (kind === 'map') {
     tag.textContent = 'COURSE MAP';
     title.textContent = '页面目录';
-    body.innerHTML = '<div class="jump-grid">'+slides.map((s,i)=>'<button data-go="'+i+'" '+(i===page?'aria-current="page"':'')+'><b>'+String(i+1).padStart(2,'0')+'</b>'+s.dataset.name+'</button>').join('')+'</div><p class="keyline">← → 翻页　·　M 目录　·　C 源码　·　N 讲稿　·　T 计时　·　S 音效　·　F 全屏　·　Esc 关闭</p>';
+    body.innerHTML = '<div class="jump-grid">'+slides.map((s,i)=>'<button data-go="'+i+'" '+(i===page?'aria-current="page"':'')+'><b>'+String(i+1).padStart(2,'0')+'</b>'+s.dataset.name+'</button>').join('')+'</div><p class="keyline">滚轮或 ← → 翻页　·　M 目录　·　C 源码　·　N 讲稿　·　T 计时　·　S 音效　·　F 全屏　·　Esc 关闭</p>';
   } else {
     tag.textContent = 'PRESENTER NOTES';
     title.textContent = slides[page].dataset.name+' · '+notes[page][3];
@@ -192,6 +192,34 @@ document.addEventListener('click',e=>{
   if(d.go!==undefined)go(+d.go);else if(d.step)go(page+Number(d.step));
   else if(d.action)actions[d.action]?.();
 });
+// A trackpad keeps sending wheel events as a swipe slows down.
+let lastWheelTime = -Infinity;
+let wheelDistance = 0;
+let wheelHandled = false;
+document.addEventListener('wheel', event => {
+  const now = performance.now();
+  if (now - lastWheelTime > 180) {
+    wheelDistance = 0;
+    wheelHandled = false;
+  }
+  lastWheelTime = now;
+  if (panel.open || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey ||
+      event.shiftKey || event.target.closest?.('input, select, textarea, [contenteditable="true"]')) {
+    wheelHandled = true;
+    return;
+  }
+  if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) return;
+  event.preventDefault();
+  if (wheelHandled) return;
+
+  // One line/page unit is a deliberate step. Pixel devices may send many small deltas.
+  const threshold = event.deltaMode === WheelEvent.DOM_DELTA_PIXEL ? 24 : 1;
+  if (Math.sign(wheelDistance) !== Math.sign(event.deltaY)) wheelDistance = 0;
+  wheelDistance += event.deltaY;
+  if (Math.abs(wheelDistance) < threshold) return;
+  wheelHandled = true;
+  go(page + Math.sign(wheelDistance));
+}, {passive: false});
 document.addEventListener('keydown',e=>{
   if(e.altKey||e.ctrlKey||e.metaKey||e.target.isContentEditable)return;
   const key=e.key.toLowerCase();
