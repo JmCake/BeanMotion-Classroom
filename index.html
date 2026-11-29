@@ -16,6 +16,8 @@
   <script defer src="assets/vision/kernels.js"></script>
   <script defer src="assets/vision/excerpts.js"></script>
   <script defer src="brief.js"></script>
+  <script defer src="assets/vision/sequence-fist.js"></script>
+  <script defer src="hand-lesson.js"></script>
   <script defer src="swing-trace.js"></script>
   <script defer src="food-demo.js"></script>
   <script defer src="specialties.js"></script>
@@ -71,7 +73,28 @@
   <div class="frame-layout"><figure class="camera-sheet"><figcaption><b>同一帧抬手动作</b><span>教学示意</span></figcaption><svg id="frame-view" viewBox="0 0 600 338" role="img" aria-label="同一人体的图像、33个关键点及手腕坐标"></svg></figure>
   <div class="frame-copy"><div class="experiment-options" role="group" aria-label="观察这一帧"><button data-frame="image" aria-pressed="true">看原图</button><button data-frame="pose" aria-pressed="false">叠上骨架</button><button data-frame="map" aria-pressed="false">读出左腕</button></div>
   <h3 id="frame-title"></h3><p id="frame-copy"></p><output id="frame-read" aria-live="polite"></output><label id="frame-flip-wrap" hidden><input type="checkbox" id="frame-flip"> 镜像显示</label></div></div></section>
-    <section class="slide cv cv-palm" data-name="挥球 · 掌心估计" hidden>
+    <section class="slide cv cv-palm" data-name="手部追踪 · 掌心与拳心" data-source-commit="b441e9eef65d89d9e2554f03aa17cc89fb396e08" hidden>
+      <div id="hand-lesson">
+        <div class="kicker"><span></span> HAND TRACKING <em>/</em> 挥球与顺序吃豆</div>
+        <h2>只看得见手腕，<mark>豆子跟哪里？</mark></h2>
+        <div class="hand-layout">
+          <div class="hand-copy">
+            <div class="hand-step"><b id="hand-number"></b><span id="hand-time"></span></div>
+            <h3 id="hand-question"></h3><p id="hand-explanation" aria-live="polite"></p>
+            <div class="hand-controls"><button id="hand-next" class="primary"></button><button id="hand-prev" aria-label="上一步">上一步</button></div>
+            <button id="hand-detail" class="hand-detail-link">放大看挥球的三个关键点 ↗</button>
+          </div>
+          <figure class="hand-board">
+            <figcaption><b>同一只左手，两种玩法</b><span>逐帧教学示意</span></figcaption>
+            <div class="hand-panels">
+              <div><h3><img src="assets/swing-run.webp" alt="">挥球 · 掌心</h3><svg id="hand-swing" viewBox="0 0 320 210" role="img" aria-label="挥球模式的单手掌心估计"></svg><strong id="hand-swing-result"></strong></div>
+              <div><h3><img src="assets/sequence-run.webp" alt="">顺序 · 拳心</h3><svg id="hand-sequence" viewBox="0 0 320 210" role="img" aria-label="顺序模式的单手拳心估计"></svg><strong id="hand-sequence-result"></strong></div>
+            </div>
+            <div class="hand-legend"><span>○ 手腕</span><span>● 可靠的指尖</span><span>◎ 游戏估出的控制点</span></div>
+          </figure>
+        </div>
+      </div>
+      <div id="hand-zoom" hidden><button id="hand-return" class="hand-detail-link">← 回到两种玩法的对照</button>
       <div class="cv-intro"><div class="kicker"><span></span> POSE LANDMARKS <em>/</em> 挥球吃豆人</div>
         <h2>遮住食指，<br><mark>掌心还找得到吗？</mark></h2>
         <p>模型标出了手腕、食指和小指。游戏要用这三个位置，估出图里的黄色掌心。</p>
@@ -93,6 +116,7 @@
       </figure><div class="pair-compact"><figure class="signal-strip"><svg viewBox="0 0 410 94" role="img" aria-label="左、右掌的中点给出角色目标位置"><line x1="55" y1="39" x2="355" y2="39" class="measure" id="pair-line"/><circle cx="55" cy="39" r="9"/><circle cx="355" cy="39" r="9" id="pair-right"/><image href="assets/swing-run.webp" x="181" y="13" width="48" height="48" id="pair-bean"/><text x="55" y="84">左掌 100</text><text x="205" y="84" id="pair-mid-label">中点 200</text><text x="355" y="84" id="pair-right-label">右掌 300</text></svg></figure>
         <p class="scene-question pair-control"><label for="pair-slider">移动右掌</label><input id="pair-slider" type="range" min="240" max="300" step="2" value="300" aria-label="右掌横坐标"><output for="pair-slider" id="pair-equation">（100 + 300）÷ 2 = 200</output></p></div></div>
 
+      </div>
     </section>
     <section class="slide trace-science" data-name="挥球 · 识别之后怎样防抖" hidden>
       <div class="page-heading"><div class="kicker"><span></span> ONE EURO FILTER <em>/</em> 挥球吃豆人</div>

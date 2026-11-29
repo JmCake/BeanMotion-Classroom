@@ -72,3 +72,27 @@
 .trace-copy h3 { font-size:36px; line-height:1.22; margin:24px 0 12px; }
 .trace-copy p { margin:0; font-size:23px; line-height:1.6; }
 #trace-reading { display:block; padding:12px 14px; margin-top:20px; border-left:6px solid var(--cyan); background:#fffaf1; font-size:19px; line-height:1.5; font-weight:750; }
+.cv-palm #hand-lesson,.cv-palm #hand-zoom { grid-column:1/-1; width:100%; }
+#hand-zoom:not([hidden]) { display:grid; grid-template-columns:.84fr 1.16fr; align-items:center; gap:40px; }
+#hand-return { position:absolute; right:66px; top:8px; }
+#hand-lesson h2 { margin:15px 0 24px; font-size:56px; }
+.hand-layout { display:grid; grid-template-columns:.77fr 1.35fr; gap:42px; align-items:center; }
+.hand-board { border:3px solid var(--ink); border-radius:7px; overflow:hidden; box-shadow:7px 7px var(--cyan),10px 10px var(--ink); }
+.hand-panels { display:grid; grid-template-columns:1fr 1fr; background:#213550; color:white; }
+.hand-panels>div+div { border-left:2px dashed #7493a2; }
+.hand-panels h3 { display:flex; align-items:center; gap:12px; margin:10px 13px 0; color:#ffdb62; font-size:24px; }
+.hand-panels>div+div h3 { color:#ff9ac2; }
+.hand-panels img { width:52px; height:45px; object-fit:contain; }
+.hand-panels svg { display:block; width:100%; background-image:radial-gradient(#4b627a 1px,transparent 1.5px); background-size:17px 17px; }
+.hand-panels strong { display:block; min-height:48px; padding:5px 12px 12px; text-align:center; font-size:19px; }
+.hand-legend { display:flex; gap:18px; justify-content:center; padding:12px; font-weight:750; font-size:17px; background:var(--white); }
+.hand-step { display:flex; align-items:center; gap:12px; font-size:18px; font-weight:750; }
+.hand-step b { background:var(--ink); color:white; padding:5px 11px; border-radius:3px; }
+.hand-copy h3 { font-size:35px; line-height:1.18; margin:15px 0 12px; }
+.cv .hand-copy p { font-size:22px; line-height:1.55; min-height:102px; margin:0 0 12px; }
+.hand-controls { display:flex; align-items:center; gap:14px; }
+.hand-controls .primary { min-width:170px; justify-content:center; font-size:21px; }
+#hand-prev,.hand-detail-link { background:transparent; border:0; box-shadow:none; font-size:18px; font-weight:750; padding:8px 0; }
+#hand-prev:disabled { opacity:.35; }
+.hand-detail-link { color:#354f69; text-decoration:underline; text-underline-offset:5px; }
+#hand-detail { margin-top:12px; }

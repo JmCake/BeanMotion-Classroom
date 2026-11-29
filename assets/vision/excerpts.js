@@ -19,7 +19,7 @@ const deckExcerpts = {
     {
       "name": "手腕和指尖",
       "file": "src/vision/poseTracker.ts",
-      "start": 237,
+      "start": 245,
       "code": "    const rawLeft = mode === 'swing'\n      ? stableSwingPalm(landmarks[LM.LEFT_WRIST],landmarks[LM.LEFT_INDEX],landmarks[LM.LEFT_PINKY])\n      : this.extractPalm(landmarks, LM.LEFT_WRIST, LM.LEFT_INDEX, LM.LEFT_PINKY);\n    const rawRight = mode === 'swing'\n      ? stableSwingPalm(landmarks[LM.RIGHT_WRIST],landmarks[LM.RIGHT_INDEX],landmarks[LM.RIGHT_PINKY])\n      : this.extractPalm(landmarks, LM.RIGHT_WRIST, LM.RIGHT_INDEX, LM.RIGHT_PINKY);",
       "explanation": "左手和右手各算一次。送进函数的三个位置分别属于这只手的手腕、食指和小指。"
     },
@@ -36,6 +36,20 @@ const deckExcerpts = {
       "start": 47,
       "code": "    if (!left.valid || !right.valid || ![left.x,left.y,right.x,right.y,w,h,timestampMs].every(Number.isFinite) || w<=0 || h<=0) {\n      this.miss(); return;\n    }\n    const scale = Math.min(w,h);\n    const raw:Sample = { x:(left.x+right.x)/2/scale, y:(left.y+right.y)/2/scale, t:timestampMs };",
       "explanation": "两只手都有效才继续。看 raw 里的加法和除以 2，黄豆的位置正是从两掌之间算出来的。"
+    },
+    {
+      "name": "左右拳分别取点",
+      "file": "src/vision/poseTracker.ts",
+      "start": 259,
+      "code": "      leftHand = this.sequenceLeft.update(landmarks[LM.LEFT_WRIST],landmarks[LM.LEFT_INDEX],landmarks[LM.LEFT_PINKY],\n        landmarks[LM.LEFT_THUMB],coverRect,monoTs,shoulderSpan) ?? invalidPoint();\n      rightHand = this.sequenceRight.update(landmarks[LM.RIGHT_WRIST],landmarks[LM.RIGHT_INDEX],landmarks[LM.RIGHT_PINKY],\n        landmarks[LM.RIGHT_THUMB],coverRect,monoTs,shoulderSpan) ?? invalidPoint();",
+      "explanation": "左手和右手各有一个追踪器。两边都读取各自的手腕、食指、小指和拇指。"
+    },
+    {
+      "name": "180 毫秒后发生什么",
+      "file": "src/vision/sequenceFistTracker.ts",
+      "start": 84,
+      "code": "    } else if (!this.offset || timestampMs < this.offset.t || timestampMs-this.offset.t > FIST_OFFSET_HOLD_MS) {\n      // The wrist alone does not establish where the fist is pointing.\n      // Never invent a long-lived hand center or switch to a wrist hitbox.\n      this.miss(); return;\n    }\n    const offset = this.offset;\n    if (!offset) return;\n    const raw = {x:wx+offset.x,y:wy+offset.y,t:timestampMs};",
+      "explanation": "指尖信息不足时，程序检查距上次可信偏移过了多久。超过 180 毫秒就停用这只手；有效期内仍把记下的偏移加在当前手腕上。"
     }
   ],
   "4": [

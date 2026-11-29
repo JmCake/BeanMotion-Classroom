@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 1–2 | 摄像头能让运动馆里的哪些角色动起来？ | 原版开场与项目功能赛道。 |
 | 3 | 一帧画面怎样变成 33 个点？ | 从教学画面切换到骨架、选取左腕，再镜像画面和赛场坐标。 |
-| 4 | 少了一个指尖，还能估出掌心吗？ | 依次遮住指尖和手腕，看掌心与双掌中点怎样变化。 |
+| 4 | 只看得见手腕，挥球和顺序吃豆各跟哪里？ | 点“遮住指尖”“向右移手腕”“继续遮挡”，对照掌心回退与拳心短暂跟随。每步按 N 都有当下的讲词；可放大查看原掌心实验。 |
 | 5 | 手都停了，黄豆为什么还会晃？ | 逐帧看双掌中点的原始值和原游戏采用的位置，对照停手、快挥及突发跳点。 |
 | 6 | 为什么只挥手带不动闪避角色？ | 举手、下蹲、裁掉髋部，观察胸口控制点。 |
 | 7 | Live2D 立绘怎样跟着玩家动？ | 转头、半眨眼、张嘴，用原项目表情函数及原模型定格对照输入和输出。 |
@@ -15,9 +15,9 @@
 | 10 | 一局运动相当于几颗草莓？ | 改变玩法、时长和体重，同时观察千卡、等热量食物份量和刻度条。 |
 | 11 | 轮到谁上场？ | 原版冲线与二维码，接入实机。 |
 
-图解使用预设输入。第 3 页以示意图解释模型输出，坐标转换调用原函数。小贝的转头、眼皮及嘴型由原 Live2D 模型渲染；语音页采用项目收录的时长问答录音，响度曲线从这段录音取样，嘴型以五档开度表示。课件的静态回放可离线使用；原游戏的在线识别与生成另有服务接口。房间联机留在功能赛道和备课实验。[原项目源码](https://github.com/xxx-hhhhhh/BeanMotion/tree/2f22d979d818c611c173b9a603e52278de2b8945) · [MediaPipe 人体姿态模型](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) · [Live2D 网格说明](https://docs.live2d.com/en/cubism-editor-manual/artmesh/)
+图解使用预设输入。第 4 页并排显示同一只手在两种规则下的控制点，拳心位置调用[新版原游戏追踪器](https://github.com/xxx-hhhhhh/BeanMotion/blob/b441e9eef65d89d9e2554f03aa17cc89fb396e08/src/vision/sequenceFistTracker.ts#L40)。第 3 页以示意图解释模型输出，坐标转换调用原函数。小贝的转头、眼皮及嘴型由原 Live2D 模型渲染；语音页采用项目收录的时长问答录音，响度曲线从这段录音取样，嘴型以五档开度表示。课件的静态回放可离线使用；原游戏的在线识别与生成另有服务接口。房间联机留在功能赛道和备课实验。[原项目源码](https://github.com/xxx-hhhhhh/BeanMotion/tree/2f22d979d818c611c173b9a603e52278de2b8945) · [MediaPipe 人体姿态模型](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker) · [Live2D 网格说明](https://docs.live2d.com/en/cubism-editor-manual/artmesh/)
 
-[十一页画面总览](output/playwright/vision-story.jpg) · [加防抖前的十页版](https://github.com/JmCake/BeanMotion-Classroom/tree/90b2e7aee740820ff8c5a5dd4e7017a818a5584b) · [改写前的十页版](https://github.com/JmCake/BeanMotion-Classroom/tree/6815d046289e61907108241f0d7ec97568d103a9) · [上一版九页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/43a0b6e52dbfcff55b224a27cf47c359dc5e0ac7) · [原正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main) · [详细备课实验](lab.html)
+[十一页画面总览](output/playwright/vision-story.jpg) · [加入双拳对照前的十一页版](https://github.com/JmCake/BeanMotion-Classroom/tree/54a29102ba736d8d9a79ac5b99ae65924cec8124) · [加防抖前的十页版](https://github.com/JmCake/BeanMotion-Classroom/tree/90b2e7aee740820ff8c5a5dd4e7017a818a5584b) · [改写前的十页版](https://github.com/JmCake/BeanMotion-Classroom/tree/6815d046289e61907108241f0d7ec97568d103a9) · [上一版九页课堂](https://github.com/JmCake/BeanMotion-Classroom/tree/43a0b6e52dbfcff55b224a27cf47c359dc5e0ac7) · [原正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/main) · [详细备课实验](lab.html)
 
 ## 后续补实机图
 

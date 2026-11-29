@@ -107,10 +107,12 @@ function svgElement(tag, attrs, parent, value) {
   if(value!==undefined)el.textContent=value;
   parent.append(el);return el;
 }
+function sourceCommit(){return slides[page].dataset.sourceCommit || commit;}
 function sourceForPage(){
   return notes[page][2].map(ref=>{
-    const [path,line]=ref.split('#');
-    return '<a href="'+repo+'/blob/'+commit+'/'+path+(line?'#'+line:'')+'" target="_blank" rel="noopener noreferrer">'+path+(line?' · '+line:'')+'</a>';
+    const revision=typeof ref==='string' ? sourceCommit() : ref.revision;
+    const [path,line]=(typeof ref==='string' ? ref : ref.file).split('#');
+    return '<a href="'+repo+'/blob/'+revision+'/'+path+(line?'#'+line:'')+'" target="_blank" rel="noopener noreferrer">'+path+(line?' · '+line:'')+'</a>';
   }).join(' · ');
 }
 function notesMarkup(){
@@ -119,7 +121,13 @@ function notesMarkup(){
     paragraph.textContent=speech;
     return paragraph.outerHTML;
   }).join('');
-  return '<div class="notes"><span class="micro">本页讲稿</span>'+paragraphs+'<span class="micro">配合画面的操作</span><p>'+notes[page][1]+'</p><div class="source">源码依据 · '+commit.slice(0,7)+'<br>'+sourceForPage()+'</div></div>';
+  let prompt='';
+  if(slides[page].dataset.speakerCue){
+    const line=document.createElement('blockquote');
+    line.textContent=slides[page].dataset.speakerCue;
+    prompt='<span class="micro">此刻可以这样讲</span>'+line.outerHTML;
+  }
+  return '<div class="notes">'+prompt+'<span class="micro">本页讲稿</span>'+paragraphs+'<span class="micro">配合画面的操作</span><p>'+notes[page][1]+'</p><div class="source">源码依据 · '+sourceCommit().slice(0,7)+'<br>'+sourceForPage()+'</div></div>';
 }
 function showPanel(kind){
   panelKind=kind;panelOpener=document.activeElement;
@@ -143,6 +151,7 @@ function closePanel(){if(panel.open)panel.close();}
 panel.addEventListener('close',()=>{panelKind='';if(panelOpener?.isConnected&&!panelOpener.closest('[hidden]'))panelOpener.focus({preventScroll:true});document.dispatchEvent(new Event('panelclose'));});
 panel.addEventListener('click',e=>{if(e.target!==panel)return;const r=panel.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePanel();});
 let presenterPage=-1;
+document.addEventListener('presentercuechange',()=>{presenterPage=-1;syncPresenter();});
 function syncPresenter(){
   if(!presenter||presenter.closed)return;
   const d=presenter.document;
@@ -227,7 +236,7 @@ function showCode(index=0) {
   if(!deckExcerpts[page])return;
   const entries=deckExcerpts[page],entry=entries[index];
   if(!panel.open)panelOpener=document.activeElement;
-  panelKind='code';$('#panel-tag').textContent='SOURCE READER / '+commit.slice(0,7);
+  panelKind='code';$('#panel-tag').textContent='SOURCE READER / '+sourceCommit().slice(0,7);
   $('#panel-title').textContent=slides[page].dataset.name;
   const body=$('#panel-body');
   body.innerHTML='<div class="tabs code-tabs" aria-label="选择源码片段"></div><div class="code-file"></div><pre class="code-block"></pre><p class="code-explain"></p>';
@@ -236,7 +245,7 @@ function showCode(index=0) {
     button.onclick=()=>{showCode(i);$('.code-tabs button[aria-pressed=true]').focus();};$('.code-tabs',body).append(button);
   });
   const link=document.createElement('a');
-  link.href=repo+'/blob/'+commit+'/'+entry.file+'#L'+entry.start;link.textContent=entry.file+' ↗';link.target='_blank';link.rel='noopener noreferrer';
+  link.href=repo+'/blob/'+sourceCommit()+'/'+entry.file+'#L'+entry.start;link.textContent=entry.file+' ↗';link.target='_blank';link.rel='noopener noreferrer';
   $('.code-file',body).append(link);
   entry.code.split('\n').forEach((line,i)=>{
     const row=document.createElement('div'),number=document.createElement('span'),code=document.createElement('code');
