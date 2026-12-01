@@ -1340,7 +1340,7 @@ var MODES = {
     metrics:[['左右手独立','两个角色'],['1→2→3→4','命中顺序'],['2 组','升 1 级']],
     note:'单豆得分 = 2 × 当前等级；Lv4 起每轮出现 2 个泡泡，泡泡持续 3 秒。'},
   dodge:{title:'闪避吃豆人',
-    desc:'以胸口为锚点，由肩中点向髋中点插值 0.30 得到。身体左右移动即可闪避飞来的炮弹。',
+    desc:'以胸口为锚点，由肩中点向髋中点插值 0.30 得到。炮弹从右侧水平飞来。屈膝让胸口降到弹道下方，等炮弹通过就算躲开。',
     metrics:[['插值 0.30','胸口锚点'],['+10','闪避得分'],['1s','无敌时间']],
     note:'挥手不会推动胸口角色；被命中扣 5 分，最低不低于 0，随后进入 1 秒无敌。'}
 };
@@ -1993,19 +1993,26 @@ function trackPose(mode,p,group) {
   }
 }
 function makeMissile(field) {
-  const g=fieldShape('g',{},field);
+  const missile=fieldShape('g',{class:'court-missile'},field);
+  const g=fieldShape('g',{transform:'rotate(90)'},missile);
   fieldShape('path',{d:'M-16 -27L0 -80 15 -27',fill:'#ffbf26',stroke:'#172239','stroke-width':6},g);
   fieldShape('path',{d:'M-15 -20L-35 -30 -30 -2 -16 6M15 -20L35 -30 30 -2 16 6',fill:'#ff82a7',stroke:'#172239','stroke-width':5},g);
   fieldShape('path',{d:'M-17 -26Q-33 12 0 42Q33 12 17 -26Z',fill:'#364664',stroke:'#172239','stroke-width':7},g);
   fieldShape('circle',{r:9,fill:'#9ee7eb'},g);
-  return g;
+  return missile;
 }
 function buildCourse(field,mode,poses) {
   const isSwing=mode==='swing', chest=poses[0].chest;
   if(mode==='dodge'){
-    fieldShape('path',{d:'M'+chest.x+' 70V1000',class:'danger-line'},field);
+    // The portrait SVG occupies only the centre of the wider court.
+    const svg=field.ownerSVGElement, view=svg.viewBox.baseVal;
+    const halfWidth=$('#modeFigure').clientWidth / svg.clientHeight * view.height / 2;
+    const right=view.width/2+halfWidth, left=view.width/2-halfWidth;
+    fieldShape('path',{d:'M'+right+' '+chest.y+'H'+left,class:'danger-line'},field);
     fieldShape('circle',{cx:chest.x,cy:chest.y,r:34,class:'prior-position'},field);
-    return {missile:makeMissile(field),lane:chest.x};
+    const missile=makeMissile(field), entryX=right+85, exitX=left-85;
+    atPoint(missile,{x:entryX,y:chest.y});
+    return {missile,laneY:chest.y,entryX,exitX};
   }
   const frames=isSwing?[22,30,40]:[19,46,72,96];
   const key=i=>isSwing?'mid':i%2?'right':'left';
@@ -2050,7 +2057,7 @@ async function drawModeScene(mode) {
   function frame(now){
     if(current!==4 || motionRequest!==request) return;
     // In reduced-motion mode show a still at contact or at the instant of clearance.
-    const i=reduceMotion.matches?({swing:40,sequence:96,dodge:42})[mode]:
+    const i=reduceMotion.matches?({swing:40,sequence:96,dodge:36})[mode]:
       Math.min(last,Math.max(0,Math.floor((now-start-hold)/frameMs)));
     if(i!==previous){
       previous=i;
@@ -2060,10 +2067,11 @@ async function drawModeScene(mode) {
       canvas.dataset.frame=i;
       trackPose(mode,p,group);
       if(mode==='dodge'){
-        const y=70+Math.max(0,Math.min(1,(i-9)/44))*945;
-        atPoint(course.missile,{x:course.lane,y});
-        caption.textContent=y>p.chest.y+70?'炮弹通过　·　胸口已避开':
-          course.lane-p.chest.x>65?'侧步屈膝，胸口离开弹道':'炮弹沿虚线飞向胸口';
+        const progress=Math.max(0,Math.min(1,(i-9)/44));
+        const x=course.entryX+(course.exitX-course.entryX)*progress;
+        atPoint(course.missile,{x,y:course.laneY});
+        caption.textContent=x+85<p.chest.x-21?'炮弹通过　·　胸口已避开':
+          p.chest.y>course.laneY+65?'屈膝下蹲，胸口低于弹道':'右侧来弹，沿虚线向左飞行';
       }else{
         const hits=course.hits[i];
         course.beans.forEach((bean,n)=>{
