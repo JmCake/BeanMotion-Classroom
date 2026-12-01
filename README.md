@@ -1,6 +1,6 @@
 # BeanMotion · 当身体成为游戏手柄
 
-[打开八页互动课件](classroom/BeanMotion_Project_Deck.html) · [逐页画面](output/playwright/project-deck.jpg) · [原十一页正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/38b9d98347818e4cbf6a17100e5fac8f1692655b)
+[打开九页互动课件](classroom/BeanMotion_Project_Deck.html) · [逐页画面](output/playwright/project-deck.jpg) · [原十一页正式版](https://github.com/JmCake/BeanMotion-Classroom/tree/38b9d98347818e4cbf6a17100e5fac8f1692655b)
 
 本分支以提供的八页项目讲解稿为底稿。课件、插图、二维码和小贝的游戏原声都在同一个 HTML 中，可以离线打开。
 
@@ -13,7 +13,8 @@
 - 第 5 页切换「原始轨迹」和「稳定轨迹」，两条线来自同一段输入。点「模拟遮挡 1 秒」后，游标继续向前，控制点停在最后可见的位置。原始点重新出现后，再稳定 150 毫秒就恢复判分。
 - 第 6 页上下两图使用同一次挥手。点「分步看」依次显示上一帧手位、当前帧手位和连接两帧的路径。切换快挥、慢挥，可以比较逐帧点检测与扫掠碰撞的结果。
 - 第 7 页开场静置约 30 秒，小贝会主动搭话。课堂可点「快进至 30 秒」直接展示第五步。切换「比赛加油」可看到小贝说话期间示例得分继续增加。
-- 第 8 页沿用「YOUR MOVE!」冲线海报。点「打开实机演示」进入游戏，或点「扫码进入」展示二维码。扫码窗口也保留了课堂挑战、本地启动说明和手动地址。
+- 第 8 页用游戏的热量估算规则换算食物份量。切换玩法或拖动时长、体重滑杆，即可对照同一份热量相当于几小勺冰淇淋、几颗草莓或几片香蕉。
+- 第 9 页沿用「YOUR MOVE!」冲线海报。点「打开实机演示」进入游戏，或点「扫码进入」展示二维码。扫码窗口也保留了课堂挑战、本地启动说明和手动地址。
 
 第 3 页使用游戏的 MediaPipe 姿态模型对附件里的角色插图预先推理。第 4 页由游戏的 SportsActor 渲染 Sports RAYNOS-chan，将动作帧和同一视角下的掌心、肩、髋位置一起存入 HTML。动作采用游戏使用的 CMU Motion Capture Database 数据。第 5、6 页的轨迹和判定使用教学样本。第 7 页使用游戏随附的 Stella 录音与对应台词。角色素材 Sports RAYNOS-chan © Sony Corporation、Mao © Live2D。运动豆和音频来自 BeanMotion 项目。
 
