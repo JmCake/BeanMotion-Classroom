@@ -616,7 +616,7 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
       <nav class="top-tools" aria-label="演示工具">
         <button class="tool" id="menuBtn" type="button" aria-haspopup="dialog" aria-expanded="false">目录 M</button>
         <button class="tool" id="notesBtn" type="button" aria-haspopup="dialog" aria-expanded="false">讲稿 N</button>
-        <button class="tool" id="soundBtn" type="button" aria-pressed="false" title="切换音效 (S)">音效关</button>
+        <button class="tool" id="soundBtn" type="button" aria-pressed="true" title="切换音效 (S)">音效开</button>
         <button class="tool" id="replayBtn" type="button">重播 R</button>
         <button class="tool" id="fullBtn" type="button">全屏 F</button>
       </nav>
@@ -884,7 +884,7 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
                 <button class="chip" type="button" id="jRawBtn" aria-pressed="false">原始轨迹</button>
                 <button class="chip" type="button" id="jStableBtn" aria-pressed="true">稳定轨迹</button>
               </div>
-              <button class="chip" type="button" id="pauseTrace">暂停游标</button><button class="occ-btn" type="button" id="jOccBtn">模拟遮挡 2 秒</button>
+              <button class="chip" type="button" id="pauseTrace">暂停游标</button><button class="occ-btn" type="button" id="jOccBtn">模拟遮挡 1 秒</button>
               <div class="jcard"><b>0.5</b><span>最低置信度，低于即丢弃该点</span></div>
               <div class="jcard"><b>1.6 / 0.018 / 1.0</b><span>One Euro 三参数</span></div>
               <div class="jcard"><b>750ms</b><span>丢失后冻结角色，停止判分</span></div>
@@ -1395,11 +1395,11 @@ function moveJitter(p){
   var r = lerpPoint(RAW, p);
   $('#timeCursor').setAttribute('x1', s[0]);
   $('#timeCursor').setAttribute('x2', s[0]);
+  $('#jRawDot').setAttribute('cx', r[0]);
+  $('#jRawDot').setAttribute('cy', r[1]);
   if (jLost) return;
   $('#jStableDot').setAttribute('cx', s[0]);
   $('#jStableDot').setAttribute('cy', s[1]);
-  $('#jRawDot').setAttribute('cx', r[0]);
-  $('#jRawDot').setAttribute('cy', r[1]);
 }
 function setJView(v){
   const raw = v === 'raw';
@@ -1413,6 +1413,7 @@ function traceStatus(text, lost) {
   if (label.textContent !== text) label.textContent = text;
   label.classList.toggle('lost', lost);
 }
+const occlusionDurationMs = 1000, recoveryStableMs = 150;
 function startJitter(){
   clearAnim();
   traceTime = 0;
@@ -1431,14 +1432,16 @@ function startJitter(){
     lastFrame = now;
     if (occlusionStarted !== null) {
       const age = traceTime - occlusionStarted;
-      if (age >= 2150) {
+      if (age >= occlusionDurationMs + recoveryStableMs) {
         jLost = false;
         occlusionStarted = null;
         $('#jOccBtn').disabled = false;
         $('#jRawDot').style.visibility = '';
         traceStatus('● 正常追踪 · 可判分', false);
-      } else if (age >= 2000) traceStatus('重新可见 · 等待 150 ms 稳定', true);
-      else if (age >= 750) traceStatus('追踪丢失 · 冻结并暂停判分', true);
+      } else if (age >= occlusionDurationMs) {
+        $('#jRawDot').style.visibility = '';
+        traceStatus('重新可见 · 等待 150 ms 稳定', true);
+      } else if (age >= 750) traceStatus('追踪丢失 · 冻结并暂停判分', true);
     }
     moveJitter((traceTime % 6400) / 6400);
     animFrame = requestAnimationFrame(frame);
@@ -1453,6 +1456,9 @@ $('#pauseTrace').addEventListener('click', () => {
 });
 $('#jOccBtn').addEventListener('click', () => {
   if (jLost) return;
+  const now = performance.now();
+  if (!tracePaused) traceTime += now - lastFrame;
+  lastFrame = now;
   tracePaused = false;
   $('#pauseTrace').textContent = '暂停游标';
   jLost = true;
@@ -1718,7 +1724,7 @@ wipe.className = 'race-wipe';
 wipe.setAttribute('aria-hidden','true');
 stage.append(wipe);
 const fleckColors = ['#ffcf31', '#ff74a4', '#79dfe2'];
-let audioContext, sound = false;
+let audioContext, sound = true, audioHintShown = false;
 const voices = {open: $('#voiceOpen'), cheer: $('#voiceCheer'), chat: $('#voiceChat'), idle: $('#voiceIdle')};
 const sceneTimers = [];
 let anchorGhost = null;
@@ -1728,17 +1734,37 @@ function toggleSound(){
   sound = !sound;
   $('#soundBtn').setAttribute('aria-pressed', String(sound));
   $('#soundBtn').textContent = sound ? '音效开' : '音效关';
-  if (sound) {
-    try {
-      audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
-      if (audioContext.state === 'running') chime(true);
-      else audioContext.resume().then(() => chime(true)).catch(() => {});
-    } catch { toast('当前浏览器无法播放音效'); }
-  } else Object.values(voices).forEach(voice => voice.pause());
+  if (sound) chime(true);
+  else Object.values(voices).forEach(voice => voice.pause());
 }
 $('#soundBtn').onclick = toggleSound;
-function chime(high = false) {
-  if (!sound || !audioContext || audioContext.state !== 'running') return;
+async function readyAudio() {
+  try {
+    audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state !== 'running') {
+      if (navigator.userActivation?.hasBeenActive === false) return false;
+      await audioContext.resume();
+    }
+    return audioContext.state === 'running';
+  } catch { return false; }
+}
+// An ordinary click or key press can also unlock subsequent wheel navigation.
+for (const event of ['click','keydown']) {
+  document.addEventListener(event, () => {
+    if (sound && audioContext?.state !== 'running') void readyAudio();
+  }, {once:true});
+}
+async function chime(high = false) {
+  if (!sound) return;
+  const page = current;
+  if (!await readyAudio()) {
+    if (sound && !audioHintShown && navigator.userActivation?.hasBeenActive === false) {
+      audioHintShown = true;
+      toast('点击页面或按方向键后即可播放音效');
+    } else if (high && sound) toast('当前浏览器无法播放音效');
+    return;
+  }
+  if (!sound || current !== page) return;
   const at = audioContext.currentTime;
   (high ? [660,880] : [440,580]).forEach((hz,i) => {
     const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
