@@ -426,8 +426,7 @@ b,strong{font-weight:900}
 .tool{border-width:2px;box-shadow:2px 2px 0 var(--ink);height:34px}
 .tool[aria-pressed=true]{background:var(--yellow)}
 .slide{padding:102px 66px 90px}.slide.active{animation:none}
-.slide.active:after{content:"";position:absolute;bottom:73px;left:0;width:18%;height:5px;background:var(--pink);pointer-events:none;animation:speedSwipe .36s ease-out both}
-@keyframes speedSwipe{from{transform:translateX(-100%) skew(-32deg)}to{transform:translateX(650%) skew(-32deg)}}
+.race-wipe{position:absolute;z-index:8;bottom:64px;left:0;height:5px;width:0;background:var(--pink);pointer-events:none}
 .eyebrow{color:var(--ink);font:900 15px/1 var(--mono);letter-spacing:2px}.eyebrow:before{height:10px;width:33px;background:repeating-linear-gradient(120deg,var(--ink) 0 5px,transparent 5px 9px)}
 h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
 .title em{font-style:normal;position:relative;isolation:isolate;display:inline-block}
@@ -440,15 +439,16 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
 .bar-nav{margin-left:auto}.navbtn{height:38px;border-width:2px;box-shadow:3px 3px 0 var(--ink)}
 #nextBtn:not(:disabled){background:var(--yellow)}
 .dots{position:absolute;left:50%;transform:translateX(-50%);gap:0;align-items:center;width:max-content}
-.dot,.dot[aria-current=step],.dot:hover{position:relative;background:transparent;color:transparent;border:0;box-shadow:none;width:42px;height:40px}
-.dot:before{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;box-sizing:border-box;transform:translate(-50%,-50%);border:2px solid var(--ink);border-radius:50%;background:var(--white)}
-.dot.eaten:before{width:5px;height:5px;background:var(--ink)}
-.dot:hover:before{background:var(--pink);width:14px;height:14px}
-.race-bean{width:27px;height:27px;position:absolute;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(1.5px 1.5px 0 var(--ink));pointer-events:none}
-.race-bean.back{transform:translate(-50%,-50%) scaleX(-1)}
-.race-bean i{display:block;width:100%;height:100%;border-radius:50%;border:2px solid var(--ink);background:radial-gradient(circle at 59% 24%,var(--ink) 0 2px,transparent 2.4px),var(--yellow);clip-path:polygon(0 0,100% 0,100% 27%,52% 50%,100% 74%,100% 100%,0 100%)}
-.crumb{position:absolute;top:48%;width:6px;height:6px;background:var(--yellow);border:1px solid var(--ink);pointer-events:none;animation:crumb .32s ease-out forwards}
-@keyframes crumb{to{transform:translate(var(--dx),var(--dy)) rotate(65deg);opacity:0}}
+.dot,.dot[aria-current=step],.dot:hover{position:relative;display:grid;place-items:center;padding:0;width:36px;height:38px;border:0;background:transparent;color:transparent;box-shadow:none;font-size:0}
+.dot:before{content:"";display:block;box-sizing:border-box;width:11px;height:11px;border:2px solid var(--ink);border-radius:50%;background:var(--paper);transition:width .2s,height .2s,transform .2s}
+.dot.eaten:before{width:7px;height:7px;background:var(--ink)}
+@property --jaw-half{syntax:"<angle>";initial-value:29deg;inherits:false}
+@keyframes pelletBite{0%{--jaw-half:29deg}35%{--jaw-half:4deg}100%{--jaw-half:29deg}}
+.dot[aria-current=step]:before{animation:pelletBite .20s ease-out;width:26px;height:26px;border:0;background:radial-gradient(circle at 56% 24%,var(--ink) 0 1.9px,transparent 2.2px),conic-gradient(from calc(90deg - var(--jaw-half)),transparent 0 calc(var(--jaw-half) + var(--jaw-half)),#ffcf31 0);filter:drop-shadow(-1.5px 0 0 var(--ink)) drop-shadow(0 1.5px 0 var(--ink)) drop-shadow(0 -1px 0 var(--ink))}
+.dot:hover:before,.dot:focus-visible:before{transform:scale(1.28)}
+.dot.facing-back[aria-current=step]:before{scale:-1 1}
+.fleck{position:absolute;top:50%;width:9px;height:9px;border:1px solid var(--ink);pointer-events:none;animation:pelletScatter .48s both ease-out}
+@keyframes pelletScatter{to{transform:translate(var(--dx),var(--dy)) rotate(140deg);opacity:0}}
 .flying-anchor{position:absolute;pointer-events:none;top:-13px;left:-13px;width:26px;height:26px;z-index:15;border-radius:50%;border:4px solid var(--ink);background:var(--yellow);box-shadow:0 0 0 4px #fff9}
 .flight-guide{position:absolute;inset:0;width:100%;height:100%;z-index:14;pointer-events:none;fill:none;stroke:#794d17;stroke-width:3;stroke-dasharray:7 7}
 
@@ -483,7 +483,7 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
 .route-detail{display:grid;grid-template-columns:38% 1fr;align-items:center;gap:28px;width:100%;min-height:122px;padding:22px 28px;margin:22px 0;background:var(--ink);color:#fff;border-left:10px solid var(--yellow)}
 .route-detail h3{font-size:32px;margin-top:4px}.route-detail small{color:var(--cyan);letter-spacing:.5px}.route-detail p{font:600 23px/1.5 var(--font)}
 .detail-sheet{inset:0;margin:auto;background:var(--paper);color:var(--ink);border:4px solid;box-shadow:8px 8px var(--ink);padding:22px;max-width:min(1000px,92vw);max-height:88vh;overflow:auto}
-.detail-sheet::backdrop{background:#142035bb}.detail-sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:18px}.detail-sheet header h2{font-size:25px}.detail-sheet .stack-layout{grid-template-columns:1fr 1.65fr;height:auto}.detail-sheet .layer-desc{display:block;font-size:13px}.detail-sheet .layer-side{gap:5px}.detail-sheet .end-hint{margin:16px 0}.detail-sheet .cmd{font-size:15px}
+.detail-sheet::backdrop{background:#142035bb}.detail-sheet header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:18px}.detail-sheet header h2{font-size:25px}.detail-sheet .end-hint{margin:16px 0}.detail-sheet .cmd{font-size:15px}
 .pipe-btn,.mode-btns .chip,.scene-row .chip{font-size:19px}.pipe-btn[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
 .feed:first-child,.mode-figure{background-color:#d8efec}.feed:last-child{background-color:#fff3cf}
 .pipe-note{border-left:8px solid var(--yellow);font-size:20px}.g-anchor circle{fill:var(--yellow);stroke:var(--ink)}.g-anchor circle:first-of-type{fill:none}
@@ -520,8 +520,31 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
 .finish-lane .runner{position:absolute;width:134px;height:118px;object-fit:contain;bottom:0;left:74%;filter:drop-shadow(4px 4px 0 #17223938)}
 .active .finish-lane .runner{animation:finishDash 1s cubic-bezier(.18,.72,.3,1) both}@keyframes finishDash{from{left:0;transform:rotate(-12deg)}85%{left:76%}to{left:74%}}
 .challenge-list{width:94%;counter-reset:ch}.challenge{counter-increment:ch;justify-content:flex-start;font-size:21px;gap:16px;padding:8px 16px}.challenge:before{content:'0' counter(ch);font:italic 900 23px var(--mono);color:#a43159}.challenge:after{margin-left:auto}
-@media(prefers-reduced-motion:reduce){.slide.active:after,.crumb{display:none}}
+@media(prefers-reduced-motion:reduce){.race-wipe,.fleck{display:none}}
 
+
+/* Use the original seven rows and ten layer descriptions as the slide itself. */
+#s3 .stack-layout{grid-template-columns:440px 1fr;gap:25px}
+#s3 .stack-table{padding:0 18px 6px}
+#s3 .stack-table h3{margin:0 -18px;padding:10px 17px;background:var(--cyan);border-bottom:3px solid;font-size:24px}
+#s3 .stack-row{font-size:20px;padding:9px 0;line-height:1.2}
+#s3 .stack-row span{background:#fff3c8;border-color:#c7ac55;color:var(--ink);font-size:16px}
+#s3 .layer-side h3{font-size:24px;margin-bottom:8px}
+#s3 .layer-grid{gap:8px 12px}
+#s3 .layer{padding:7px 12px;row-gap:3px;box-shadow:3px 3px var(--ink)}
+#s3 .layer b{font-size:19px}
+#s3 .layer em{font-size:13px;color:#526476}
+#s3 .layer-desc{display:block;overflow:visible;font:500 15.5px/1.29 var(--font);color:#37495b;overflow-wrap:anywhere}
+.flow-link{position:absolute;right:66px;top:108px}
+#flowSheet{width:min(1040px,92vw);max-width:none}
+#flowSheet .architecture{height:auto;padding:15px 17px;border:0}
+#flowSheet .track-line button{padding:14px 12px}
+#flowSheet .track-line button b{font-size:clamp(17px,2.1vw,32px)}
+#flowSheet .room-route{margin-left:54%;flex-wrap:wrap}
+#flowSheet .route-detail{margin-bottom:0;grid-template-columns:35% 1fr}
+#flowSheet .route-detail h3{font-size:24px}
+#flowSheet .route-detail p{font-size:18px}
+@media(max-width:650px){#flowSheet .track-line{display:grid;grid-template-columns:1fr 1fr;gap:8px}#flowSheet .track-line button{width:auto}#flowSheet .room-route{margin-left:6%}#flowSheet .route-detail{display:block}#flowSheet .route-detail p{margin-top:12px}}
 
 </style>
 </head>
@@ -603,22 +626,37 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
       <!-- 02 一屏看懂 -->
       <!-- 02 技术栈 -->
       <section class="slide" id="s3" data-idx="2" aria-label="技术栈与工程结构">
-        <p class="eyebrow">Stack · 工程结构</p>
+        <p class="eyebrow">Stack · 工程结构</p><button type="button" class="detail-btn flow-link" data-sheet="flowSheet">演示数据流 ↗</button>
         <h2 class="title">一套前端，<em>从摄像头跑到联机</em></h2>
         <p class="lede">React 负责界面与路由，MediaPipe 负责姿态，Canvas 2D 负责对局，Node 只做静态托管、房间同步与可选 AI 代理。</p>
         <div class="content">
-<div class="architecture">
-  <div class="track-line" role="group" aria-label="查看数据经过的模块">
-    <button type="button" data-station="0" aria-pressed="true"><small>VIDEO</small><b>摄像头</b><span>连续画面</span></button>
-    <button type="button" data-station="1"><small>POSE</small><b>MediaPipe</b><span>人体关键点</span></button>
-    <button type="button" data-station="2"><small>ENGINE</small><b>游戏引擎</b><span>动作与判定</span></button>
-    <button type="button" data-station="3"><small>RENDER</small><b>Canvas 2D</b><span>绘制赛场</span></button>
-  </div>
-  <div class="room-route"><span>双人对局</span><button type="button" data-station="4">WebSocket · 房间同步 ↗</button></div>
-  <div class="route-detail" aria-live="polite"><div><small id="stationPath"></small><h3 id="stationTitle"></h3></div><p id="stationCopy"></p></div>
-  <button type="button" class="detail-btn" data-sheet="stackSheet">查看版本与十层工程结构 ↗</button>
-</div>
-
+          <div class="stack-layout">
+            <div class="stack-table">
+              <h3>技术栈 <small>package.json</small></h3>
+              <div class="stack-row"><b>React / ReactDOM</b><span>18.3.1</span></div>
+              <div class="stack-row"><b>TypeScript</b><span>5.6.3 · strict</span></div>
+              <div class="stack-row"><b>Vite</b><span>5.4.11</span></div>
+              <div class="stack-row"><b>MediaPipe Tasks Vision</b><span>0.10.18</span></div>
+              <div class="stack-row"><b>three / three-vrm</b><span>0.180.0 / 3.6</span></div>
+              <div class="stack-row"><b>Vitest</b><span>2.1.8</span></div>
+              <div class="stack-row"><b>Node + ws + sirv</b><span>server</span></div>
+            </div>
+            <div class="layer-side">
+              <h3>工程分层 <small>十层结构</small></h3>
+              <div class="layer-grid" id="layerGrid">
+                <div class="layer"><b>入口</b><span class="layer-desc">index.html · src/main.tsx · src/App.tsx</span><em>entry</em></div>
+                <div class="layer"><b>应用层</b><span class="layer-desc">src/app/* — useGameApp 管理 lobby / playing / results、设置、历史与结算</span><em>app</em></div>
+                <div class="layer"><b>视觉层</b><span class="layer-desc">src/vision/* — 摄像头选择、MediaPipe Pose、置信度过滤、One Euro、校准、坐标映射、追踪恢复</span><em>vision</em></div>
+                <div class="layer"><b>引擎层</b><span class="layer-desc">src/engine/* — 单调时钟、扫掠碰撞、状态机、粒子/音频、Canvas 渲染、SessionController</span><em>engine</em></div>
+                <div class="layer"><b>玩法层</b><span class="layer-desc">src/modes/swing|sequence|dodge/* — 三种玩法的生成、计分、连击、泡泡、炮弹与判定</span><em>modes</em></div>
+                <div class="layer"><b>记录 / 奖励</b><span class="layer-desc">src/recording/* · src/rewards/* — Canvas 录制、10 秒高光、评级、MET 卡路里、经验与能量豆</span><em>rewards</em></div>
+                <div class="layer"><b>存储层</b><span class="layer-desc">src/storage/* — IndexedDB 幂等结算（roundId 唯一）、个人最佳、设置、本地账号</span><em>storage</em></div>
+                <div class="layer"><b>页面层</b><span class="layer-desc">src/pages/* · src/components/* — 大厅、玩法说明、游戏舞台、结算、报告、历史、设置、联机、账号</span><em>pages</em></div>
+                <div class="layer"><b>陪伴 / 对战</b><span class="layer-desc">src/mirror/* · src/sports/* — Live2D 小贝、聊天/语音、AI 对手、3D 动作测试</span><em>mirror</em></div>
+                <div class="layer"><b>服务端</b><span class="layer-desc">server/* · shared/* — 静态资源、双人房间 WebSocket、DeepSeek 聊天、语音识别、3D 模型本机代理</span><em>server</em></div>
+              </div>
+            </div>
+          </div>
         </div>
         <p class="source">SOURCE: package.json · tsconfig.json · src/ 目录结构 · server/*</p>
       </section>
@@ -942,33 +980,17 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
       </div>
     </div>
 
-    <dialog class="detail-sheet" id="stackSheet" aria-labelledby="stackSheetTitle"><header><h2 id="stackSheetTitle">技术栈与工程分层</h2><button type="button" data-dismiss>关闭　×</button></header><div class="details-body">          <div class="stack-layout">
-            <div class="stack-table">
-              <h3>技术栈 <small>package.json</small></h3>
-              <div class="stack-row"><b>React / ReactDOM</b><span>18.3.1</span></div>
-              <div class="stack-row"><b>TypeScript</b><span>5.6.3 · strict</span></div>
-              <div class="stack-row"><b>Vite</b><span>5.4.11</span></div>
-              <div class="stack-row"><b>MediaPipe Tasks Vision</b><span>0.10.18</span></div>
-              <div class="stack-row"><b>three / three-vrm</b><span>0.180.0 / 3.6</span></div>
-              <div class="stack-row"><b>Vitest</b><span>2.1.8</span></div>
-              <div class="stack-row"><b>Node + ws + sirv</b><span>server</span></div>
-            </div>
-            <div class="layer-side">
-              <h3>工程分层 <small>十层结构</small></h3>
-              <div class="layer-grid" id="layerGrid">
-                <div class="layer"><b>入口</b><span class="layer-desc">index.html · src/main.tsx · src/App.tsx</span><em>entry</em></div>
-                <div class="layer"><b>应用层</b><span class="layer-desc">src/app/* — useGameApp 管理 lobby / playing / results、设置、历史与结算</span><em>app</em></div>
-                <div class="layer"><b>视觉层</b><span class="layer-desc">src/vision/* — 摄像头选择、MediaPipe Pose、置信度过滤、One Euro、校准、坐标映射、追踪恢复</span><em>vision</em></div>
-                <div class="layer"><b>引擎层</b><span class="layer-desc">src/engine/* — 单调时钟、扫掠碰撞、状态机、粒子/音频、Canvas 渲染、SessionController</span><em>engine</em></div>
-                <div class="layer"><b>玩法层</b><span class="layer-desc">src/modes/swing|sequence|dodge/* — 三种玩法的生成、计分、连击、泡泡、炮弹与判定</span><em>modes</em></div>
-                <div class="layer"><b>记录 / 奖励</b><span class="layer-desc">src/recording/* · src/rewards/* — Canvas 录制、10 秒高光、评级、MET 卡路里、经验与能量豆</span><em>rewards</em></div>
-                <div class="layer"><b>存储层</b><span class="layer-desc">src/storage/* — IndexedDB 幂等结算（roundId 唯一）、个人最佳、设置、本地账号</span><em>storage</em></div>
-                <div class="layer"><b>页面层</b><span class="layer-desc">src/pages/* · src/components/* — 大厅、玩法说明、游戏舞台、结算、报告、历史、设置、联机、账号</span><em>pages</em></div>
-                <div class="layer"><b>陪伴 / 对战</b><span class="layer-desc">src/mirror/* · src/sports/* — Live2D 小贝、聊天/语音、AI 对手、3D 动作测试</span><em>mirror</em></div>
-                <div class="layer"><b>服务端</b><span class="layer-desc">server/* · shared/* — 静态资源、双人房间 WebSocket、DeepSeek 聊天、语音识别、3D 模型本机代理</span><em>server</em></div>
-              </div>
-            </div>
-          </div></div></dialog>
+    <dialog class="detail-sheet" id="flowSheet" aria-labelledby="flowSheetTitle"><header><h2 id="flowSheetTitle">从摄像头到赛场</h2><button type="button" data-dismiss>关闭　×</button></header><div class="details-body"><div class="architecture">
+  <div class="track-line" role="group" aria-label="查看数据经过的模块">
+    <button type="button" data-station="0" aria-pressed="true"><small>VIDEO</small><b>摄像头</b><span>连续画面</span></button>
+    <button type="button" data-station="1"><small>POSE</small><b>MediaPipe</b><span>人体关键点</span></button>
+    <button type="button" data-station="2"><small>ENGINE</small><b>游戏引擎</b><span>动作与判定</span></button>
+    <button type="button" data-station="3"><small>RENDER</small><b>Canvas 2D</b><span>绘制赛场</span></button>
+  </div>
+  <div class="room-route"><span>双人对局</span><button type="button" data-station="4">WebSocket · 房间同步 ↗</button></div>
+  <div class="route-detail" aria-live="polite"><div><small id="stationPath"></small><h3 id="stationTitle"></h3></div><p id="stationCopy"></p></div>
+</div>
+</div></dialog>
     <dialog class="detail-sheet" id="localSheet" aria-labelledby="localSheetTitle"><header><h2 id="localSheetTitle">本地运行与手动地址</h2><button type="button" data-dismiss>关闭　×</button></header><div class="details-body">              <div class="cmd-list">
                 <div class="cmd"><span>npm ci</span>            # 安装锁定依赖</div>
                 <div class="cmd"><span>npm run build</span>   # 生产构建</div>
@@ -1067,7 +1089,7 @@ var dotsEl = $('#dots');
 var menuGrid = $('#menuGrid');
 META.forEach(function(m, i){
   var d = document.createElement('button');
-  d.type = 'button'; d.className = 'dot'; d.textContent = String(i+1);
+  d.type = 'button'; d.className = 'dot';
   d.title = m.title;
   d.setAttribute('aria-label','第 ' + (i+1) + ' 页 · ' + m.title);
   d.addEventListener('click', function(){ showSlide(i+1); });
@@ -1583,12 +1605,12 @@ document.addEventListener('visibilitychange', function(){
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const handTarget = $('.g-anchor circle');
 const gameTarget = $('.g-map ellipse');
-const race = document.createElement('span');
-race.className = 'race-bean';
-race.innerHTML = '<i></i>';
-race.setAttribute('aria-hidden','true');
-dotsEl.append(race);
-let audioContext, sound = false, biteTimer, particleTimer;
+const wipe = document.createElement('div');
+wipe.className = 'race-wipe';
+wipe.setAttribute('aria-hidden','true');
+stage.append(wipe);
+const fleckColors = ['#ffcf31', '#ff74a4', '#79dfe2'];
+let audioContext, sound = false;
 const voices = {open: $('#voiceOpen'), cheer: $('#voiceCheer'), chat: $('#voiceChat')};
 const sceneTimers = [];
 let anchorGhost = null;
@@ -1599,55 +1621,52 @@ function toggleSound(){
   $('#soundBtn').setAttribute('aria-pressed', String(sound));
   $('#soundBtn').textContent = sound ? '音效开' : '音效关';
   if (sound) {
-    try { audioContext ??= new AudioContext(); audioContext.resume().catch(()=>{}); } catch {}
-    chomp();
+    try {
+      audioContext ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (audioContext.state === 'running') chime(true);
+      else audioContext.resume().then(() => chime(true)).catch(() => {});
+    } catch { toast('当前浏览器无法播放音效'); }
   } else Object.values(voices).forEach(voice => voice.pause());
 }
 $('#soundBtn').onclick = toggleSound;
-function chomp(){
+function chime(high = false) {
   if (!sound || !audioContext || audioContext.state !== 'running') return;
-  const now = audioContext.currentTime;
-  [440,580].forEach((hz,i) => {
+  const at = audioContext.currentTime;
+  (high ? [660,880] : [440,580]).forEach((hz,i) => {
     const oscillator = audioContext.createOscillator(), gain = audioContext.createGain();
-    const start = now + i*.055;
+    const start = at + i*.055;
     oscillator.type = 'sine';
     oscillator.frequency.value = hz;
-    gain.gain.setValueAtTime(.055,start);
-    gain.gain.exponentialRampToValueAtTime(.001,start+.09);
+    gain.gain.setValueAtTime(.04,start);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+.09);
     oscillator.connect(gain); gain.connect(audioContext.destination);
     oscillator.start(start); oscillator.stop(start+.1);
   });
 }
 function updateRace(previous, next) {
   const buttons = $$('.dot');
-  const step = buttons[next-1];
-  const back = next < previous;
-  const adjacent = Math.abs(previous-next) === 1;
-  const play = previous > 0 && previous !== next;
-  clearTimeout(biteTimer); clearTimeout(particleTimer);
-  dotsEl.querySelectorAll('.crumb').forEach(el=>el.remove());
-  buttons.forEach((b,i) => b.classList.toggle('eaten', i+1 < next));
-  race.classList.toggle('back', back);
-  race.getAnimations().forEach(a => a.cancel());
-  const centerX = b => b.offsetLeft + b.offsetWidth / 2;
-  race.style.left = centerX(step)+'px';
-  if (!play) return;
-  if (!reduceMotion.matches) {
-    if (adjacent) race.animate([{left:centerX(buttons[previous-1])+'px'},{left:centerX(step)+'px'}],{duration:290,easing:'ease-out'});
-    race.querySelector('i').animate([{clipPath:'polygon(0 0,100% 0,100% 22%,53% 50%,100% 78%,100% 100%,0 100%)'},{clipPath:'polygon(0 0,100% 0,100% 49%,53% 50%,100% 51%,100% 100%,0 100%)'}],{duration:260});
+  buttons.forEach((button,i) => button.classList.toggle('eaten', i+1 < next));
+  if (!previous || previous === next) return;
+  const target = buttons[next-1];
+  target.classList.toggle('facing-back', next < previous);
+  chime();
+  dotsEl.querySelectorAll('.fleck').forEach(bit => bit.remove());
+  if (reduceMotion.matches) return;
+  wipe.getAnimations().forEach(animation => animation.cancel());
+  wipe.animate([{left:'0%',width:'0%'},{left:'33%',width:'45%',offset:.6},{left:'100%',width:'0%'}],
+    {duration:360,easing:'ease-out'});
+  const x = target.offsetLeft + target.offsetWidth/2;
+  for (let i=0; i<7; i++) {
+    const bit = document.createElement('i');
+    bit.className = 'fleck';
+    bit.setAttribute('aria-hidden','true');
+    bit.style.left = x+'px';
+    bit.style.setProperty('--dx', Math.cos(i*.92)*(24+i*2)+'px');
+    bit.style.setProperty('--dy', -17-Math.sin(i*.48)*28+'px');
+    bit.style.background = fleckColors[i%fleckColors.length];
+    bit.addEventListener('animationend', () => bit.remove(), {once:true});
+    dotsEl.append(bit);
   }
-  biteTimer = setTimeout(() => {
-    chomp();
-    if (reduceMotion.matches) return;
-    for (let i=0;i<3;i++) {
-      const crumb = document.createElement('i');
-      crumb.className = 'crumb'; crumb.style.left = centerX(step)+'px';
-      crumb.style.setProperty('--dx',[-14,5,17][i]+'px');
-      crumb.style.setProperty('--dy',[-15,-24,-12][i]+'px');
-      dotsEl.append(crumb);
-    }
-    particleTimer = setTimeout(()=> dotsEl.querySelectorAll('.crumb').forEach(el=>el.remove()),340);
-  }, adjacent && !reduceMotion.matches ? 220 : 0);
 }
 let lastWheel = -Infinity, distance = 0, usedWheel = false;
 document.addEventListener('wheel', event => {
@@ -1705,7 +1724,7 @@ function selectStation(index) {
   $('#stationPath').textContent=path;
   $('#stationTitle').textContent=title;
   $('#stationCopy').textContent=copy;
-  $$('#s3 [data-station]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.station===index)));
+  $$('#flowSheet [data-station]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.station===index)));
 }
 $$('[data-station]').forEach(b=>b.onclick=()=>selectStation(Number(b.dataset.station)));
 $$('[data-sheet]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.sheet).showModal());
