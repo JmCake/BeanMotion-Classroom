@@ -573,31 +573,19 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
 .prior-position{stroke:#58747d;stroke-dasharray:8 8}
 #modeField .hit-check{display:none}.mode-figure[data-mode=swing] .course-bean.taken .hit-check{display:block}
 .mode-figure[data-mode=dodge] .anchor-dodge path:nth-last-of-type(1){opacity:.2}
-.judge-lab{display:grid;grid-template-columns:1.17fr 1fr;gap:24px;height:100%}
-.judge-lab h3{font-size:26px;line-height:1.26;letter-spacing:-.6px;margin:0 0 12px}
-.collision-lesson,.state-lesson{min-width:0}
-.collision-tools{margin-bottom:12px}.collision-grid{gap:12px}
-.judge-lab .cpanel{grid-template-columns:1fr auto;grid-template-areas:"title result" "track track";row-gap:0;padding:11px 18px;min-height:0}
-.judge-lab .cpanel header{grid-area:title;flex-direction:row;gap:12px;align-items:baseline;font-size:21px}
-.judge-lab .cpanel footer{grid-area:result;border:0;padding:0}
-.judge-lab .cpanel footer span{display:none}
-.judge-lab .cpanel footer strong{font-size:18px}
-.judge-lab .cpanel svg{grid-area:track;width:100%;height:119px}
-.judge-lab .cpanel svg text{font-size:13px}
-.collision-caption{margin-top:14px;padding:10px 14px;border-left:6px solid var(--yellow);background:#fffaf0;font:750 18px/1.5 var(--font)}
-.state-lesson{border-left:2px dashed #b7b19e;padding-left:24px}
-.phase-card{background:var(--ink);color:white;padding:12px 16px;border-left:9px solid var(--pink);display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4px 13px}
-.phase-card[data-live=true]{border-color:var(--cyan)}.phase-card small{grid-column:1/-1;letter-spacing:2px;color:var(--cyan);font:800 14px var(--mono)}
-.phase-card strong{font-size:28px;white-space:nowrap}.phase-card span{font-size:17px;line-height:1.4}
-.gate-probe,.phase-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}
-.gate-probe{border:2px solid var(--ink);padding:9px 12px;background:#fffaf0;justify-content:space-between}
-.gate-probe button,.phase-actions button,#skipIdle{border:2px solid var(--ink);font:800 16px var(--font);background:white;box-shadow:2px 2px var(--ink);padding:6px 9px}
-.gate-probe button{background:var(--yellow)}#gateResult{font:800 19px var(--font)}#gateResult[data-tested=scored]{color:#08745d}#gateResult[data-tested=blocked]{color:#9a2452}
-#stateStep{background:var(--cyan)}
-.judge-lab .state-flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:16px 0 8px}
-.judge-lab .st-node,.judge-lab .st-branch{flex:none;font:750 13px/1.2 var(--mono);padding:5px 6px}
-.judge-lab .branch-row{gap:6px;flex-wrap:wrap}
-.judge-lab [aria-current=step]{background:var(--yellow);border:3px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.judge-lab .collision-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.judge-lab h3{font-size:26px;line-height:1.25;letter-spacing:-.6px;margin:0 auto 0 0}
+.judge-lab .collision-grid{display:grid;grid-template-columns:1fr;gap:16px}
+.judge-lab .cpanel{display:grid;grid-template-columns:164px minmax(0,1fr) 246px;align-items:center;gap:20px;height:176px;padding:10px 24px}
+.judge-lab .cpanel header{font-size:25px;gap:8px}
+.judge-lab .cpanel header small{font:650 16px/1.4 var(--font)}
+.judge-lab .cpanel svg{width:100%;height:148px;min-width:0}
+.judge-lab .cpanel svg text{font-size:16px;font-weight:800}
+.judge-lab .cpanel footer{border-left:2px dashed #aaa394;padding:8px 0 8px 15px;gap:6px}
+.judge-lab .cpanel footer span{font:700 15px var(--font)}
+.judge-lab .cpanel footer strong{font:900 20px/1.4 var(--font)}
+.collision-caption{margin:15px 0 0;padding:10px 16px;border-left:6px solid var(--yellow);background:#fffaf0;font:750 20px/1.45 var(--font)}
+#skipIdle{border:2px solid var(--ink);font:800 16px var(--font);background:white;box-shadow:2px 2px var(--ink);padding:6px 9px}
 #s10 .chain{margin-top:4px;gap:6px}#s10 .companion-right{justify-content:flex-start;gap:6px}
 #s10 .chain-node{padding:6px 12px;font-size:17px}#s10 .chain-node.done .k{background:var(--ink);color:white}
 .scene-proof{padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:42px;background:#dff3ed;border-left:6px solid var(--ink);font:800 18px/1.4 var(--font)}
@@ -899,12 +887,12 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
       </section>
 
       <!-- 08 快速判定 -->
-      <section class="slide" id="s8" data-idx="6" aria-label="快速判定与状态机">
+      <section class="slide" id="s8" data-idx="6" aria-label="快速挥手的碰撞判定">
         <p class="eyebrow">Collision · 真实问题 02</p>
         <h2 class="title">快速挥手，<em>为什么会漏豆</em></h2>
         <p class="lede">因为判定只看「当前这一帧」时，手可能已经从目标一侧跳到了另一侧。<b>扫掠碰撞</b>用上一帧到当前帧的线段补上这段空隙。</p>
         <div class="content">
-          <div class="judge-lab"><div class="collision-lesson"><h3>同一次挥手，两种碰撞判定</h3><div class="collision-tools">
+          <div class="judge-lab"><div class="collision-tools"><h3>同一次挥手，两种碰撞判定</h3>
             <button class="chip" type="button" data-speed="slow" aria-pressed="true">慢速重演</button>
             <button class="chip" type="button" data-speed="fast" aria-pressed="false">快速重演</button>
             <button type="button" id="collisionStep" class="chip">分步看</button><span class="small muted">原理示意 · 非实机录像</span>
@@ -912,7 +900,7 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
           <div class="collision-grid">
             <div class="cpanel" id="pointPanel">
               <header>逐帧点检测 <small>只看采样帧</small></header>
-              <svg viewBox="218 45 253 105" role="img" aria-label="逐帧点检测示意">
+              <svg viewBox="0 25 660 130" role="img" aria-label="逐帧点检测示意">
                 <circle cx="330" cy="96" r="30" fill="#ffcf31" stroke="#18243c" stroke-width="4"/>
                 <g fill="#18243c"><circle cx="320" cy="92" r="3"/><circle cx="340" cy="92" r="3"/></g><path d="M323 103q7 8 14 0" fill="none" stroke="#18243c" stroke-width="3"/><text x="330" y="59" text-anchor="middle">目标豆</text>
                 <g id="pointSamples"></g>
@@ -923,34 +911,19 @@ h2.title{font:1000 56px/1.22 var(--font);letter-spacing:-3px;margin-top:13px}
             </div>
             <div class="cpanel" id="sweepPanel">
               <header>扫掠碰撞 <small>线段相交</small></header>
-              <svg viewBox="218 45 253 105" role="img" aria-label="扫掠碰撞示意">
+              <svg viewBox="0 25 660 130" role="img" aria-label="扫掠碰撞示意"><path id="sweepLine" fill="none" stroke="#79dfe2" stroke-width="9" stroke-linecap="round" opacity="0"></path>
                 <circle cx="330" cy="96" r="30" fill="#ffcf31" stroke="#18243c" stroke-width="4"/>
                 <g fill="#18243c"><circle cx="320" cy="92" r="3"/><circle cx="340" cy="92" r="3"/></g><path d="M323 103q7 8 14 0" fill="none" stroke="#18243c" stroke-width="3"/><text x="330" y="59" text-anchor="middle">目标豆</text>
                 <g id="sweepSamples"></g>
-                <path id="sweepLine" fill="none" stroke="#79dfe2" stroke-width="9" stroke-linecap="round" opacity="0"></path>
+
                 <circle id="sweepDot" cx="50" cy="96" r="10" fill="#79dfe2" stroke="#18243c" stroke-width="3"/>
                 <text x="330" y="150" text-anchor="middle" font-family="Consolas,monospace" font-size="11" fill="#7a8494">TARGET</text>
               </svg>
               <footer><span>判定结果</span><strong id="sweepResult">检测中…</strong></footer>
             </div>
           </div>
-          <p class="collision-caption" id="collisionCaption"></p></div><div class="state-lesson"><h3>状态机决定命中能否计分</h3><div class="phase-card" id="phaseCard"><small id="phaseCode"></small><strong id="phaseName"></strong><span id="phaseRule"></span></div><div class="gate-probe"><button type="button" id="testHit">送入一次命中</button><output id="gateResult" aria-live="polite"></output></div><div class="phase-actions"><button id="stateStep" type="button"></button><button id="stateLoss" type="button">模拟追踪丢失</button><button id="stateEnd" type="button">对局时间到</button><button id="stateReset" type="button">从开局演示</button></div><div class="state-flow" id="stateFlow">
-            <div class="st-node on">IDLE</div><span class="st-arrow">→</span>
-            <div class="st-node">INITIALIZING</div><span class="st-arrow">→</span>
-            <div class="st-node">CALIBRATING</div><span class="st-arrow">→</span>
-            <div class="st-node">COUNTDOWN</div><span class="st-arrow">→</span>
-            <div class="st-node">PLAYING</div>
-          </div>
-          <div class="branch-row">
-            <span>分支状态</span>
-            <span class="st-branch">PAUSED</span>
-            <span class="st-branch">TRACKING_LOST</span>
-            <span class="st-branch">FINISHING</span>
-            <span class="st-branch">RESULTS</span>
-
-          </div>
-        </div>
-        </div></div><p class="source">SOURCE: src/engine/collision.ts · src/engine/stateMachine.ts · src/engine/sessionController.ts · src/engine/clock.ts</p>
+          <p class="collision-caption" id="collisionCaption"></p></div></div>
+        <p class="source">SOURCE: src/engine/collision.ts · src/modes/swing/swingMode.ts</p>
       </section>
 
       <!-- 06 小贝陪伴 -->
@@ -1094,8 +1067,8 @@ var META = [
   {title:'真实问题：手没动，角色为什么抖', chapter:'追踪 · 抖动与恢复',
    notes:['置信度低于 0.5 的关键点直接丢弃。','One Euro 滤波抑制抖动，同时保留快速动作。','丢失 750ms 冻结角色，恢复需要 150ms 稳定，最大帧间隔 300ms。','校准阶段要求连续稳定 1100ms；暂停与结束行为不变。'],
    transition:'抖动压住了，还有另一个问题：快速挥手会漏判。'},
-  {title:'真实问题：快速挥手为什么漏豆', chapter:'判定 · 扫掠与状态机',
-   notes:['逐帧点检测只看采样帧，快速移动时会跨过目标。','扫掠碰撞用上一帧到当前帧的线段做相交检测。','状态机：IDLE→INITIALIZING→CALIBRATING→COUNTDOWN→PLAYING，另有四个分支状态。','Canvas 2D 渲染配合单调时钟，避免系统时间跳变。'],
+  {title:'真实问题：快速挥手为什么漏豆', chapter:'判定 · 扫掠碰撞',
+   notes:['逐帧点检测只看采样帧，快速移动时会跨过目标。','扫掠碰撞用上一帧到当前帧的线段做相交检测。','点「分步看」，先看上一帧，再看当前帧：两个手位都在豆外。','再点「连接两帧」，沿同一对手位之间的线段找第一次接触。切到慢速时，当前帧本身就能碰到豆子。'],
    transition:'对局结束，大厅里还有一个小贝在等你。'},
   {title:'小贝：大厅里的 AI 陪伴', chapter:'陪伴 · 小贝与对手',
    notes:['Live2D 小贝常驻大厅，可聊天、调整大小、镜像跟随。','内置 Stella 语音离线可用；DeepSeek 文本聊天与 Qwen3-TTS 都是可选项。','AI 对手需要本机导入 Sports RAYNOS-chan，受许可限制，不随仓库分发。','双人联机用六位房间码 + WebSocket 同步，PK 成绩与单人战绩分开记录。'],
@@ -1484,23 +1457,22 @@ function startCollision(){
   clearAnim();
   manualFrame=0;$('#collisionStep').textContent='分步看';
   const fast = cSpeed === 'fast';
-  const gap = fast ? 120 : 15;
-  // Stop at the first sample at or beyond the near edge of the bean.
-  const near = TARGET_X - TARGET_R;
-  const after = 50 + Math.ceil((near - 50) / gap) * gap;
-  const before = after - gap;
-  const pointHit = Math.abs(after - TARGET_X) <= TARGET_R;
-  const sweptHit = before <= TARGET_X + TARGET_R && after >= near;
-  $('#collisionCaption').textContent = fast ? '同一次快挥，摄像头只留下豆子两侧的两个手位。' : '慢挥时，两次采样靠得更近，这一次手位落进了豆子。';
-  const samples = [];
-  for (let x = 50; x < before; x += gap) {
-    samples.push('<circle cx="'+x+'" cy="96" r="3" fill="#9a9ca3"/>');
-  }
-  samples.push('<circle cx="'+before+'" cy="96" r="8" fill="#fffefa" stroke="#18243c" stroke-width="3"/>');
-  const captions = '<text x="'+(before-4)+'" y="71" text-anchor="end">上帧手位</text><text class="after-label" x="'+(after+2)+'" y="139" text-anchor="middle">这帧手位</text>';
-  for (const id of ['pointSamples','sweepSamples']) $('#'+id).innerHTML = samples.join('') + captions;
+  const chart=pointPanel.querySelector('svg');
+  const chartWidth=130*chart.clientWidth/chart.clientHeight;
+  const left=TARGET_X-chartWidth/2;
+  for(const svg of $$('.collision-grid svg'))svg.setAttribute('viewBox',left+' 25 '+chartWidth+' 130');
+  // Adjacent camera samples in the same diagram coordinates for both detectors.
+  const inset=Math.max(58,chartWidth*.09);
+  const before = fast ? left+inset : 206;
+  const after = fast ? left+chartWidth-inset : TARGET_X;
+  const ballRadius=10, radius=TARGET_R+ballRadius, trackY=96;
+  const pointHit=[before,after].some(x=>Math.abs(x-TARGET_X)<=radius);
+  const firstContact=TARGET_X-radius;
+  const firstDot='<circle cx="'+before+'" cy="'+trackY+'" r="10" fill="#fffefa" stroke="#18243c" stroke-width="3"/>';
+  const captions='<text x="'+before+'" y="148" text-anchor="middle">上一帧手位</text><text class="after-label" x="'+after+'" y="148" text-anchor="middle">当前帧手位</text>';
+  for (const id of ['pointSamples','sweepSamples']) $('#'+id).innerHTML = firstDot + captions;
   const line = $('#sweepLine');
-  line.setAttribute('d','M'+before+' 96H'+after);
+  line.setAttribute('d','M'+before+' '+trackY+'H'+after);
   line.style.opacity = 0;
   const length = after - before;
   line.style.strokeDasharray = length;
@@ -1513,6 +1485,8 @@ function startCollision(){
     const shown = t < .16 ? before : after;
     $('#pointDot').setAttribute('cx',shown);
     $('#sweepDot').setAttribute('cx',shown);
+    $('#pointDot').setAttribute('cy',trackY);
+    $('#sweepDot').setAttribute('cy',trackY);
     $$('.after-label').forEach(label=>label.style.opacity=t<.16?0:1);
     pointPanel.classList.toggle('hit',t>=.24&&pointHit);
     pointPanel.classList.toggle('miss',t>=.24&&!pointHit);
@@ -1523,12 +1497,15 @@ function startCollision(){
     const progress = Math.min(1, Math.max(0, (t-.43)/.42));
     line.style.opacity = Number(progress > 0);
     line.style.strokeDashoffset = (1-progress)*length;
-    const crossed=progress>0 && sweptHit && before+progress*length>=near;
+    const crossed=progress>0 && before+progress*length>=firstContact;
     sweepPanel.classList.toggle('hit',crossed);
     if (crossed) {
       $('#sweepResult').textContent = 'HIT! · 两帧之间命中';
     }else $('#sweepResult').textContent=progress?'连接两帧':'等待读取两帧';
-    $('#collisionCaption').textContent=t<.16?'第一帧，手在豆子左边。':t<.43?(fast?'第二帧，手已经到了豆子右边。只看两个手位就漏掉了这颗豆。':'第二帧，手已经落进豆子。'):fast?'手从豆子一侧挥到另一侧。两点都在豆外，两点间的线却穿过了豆子。':'手挥得慢，这一帧的位置已经落进豆子。两种判断都能检测到命中。';
+    $('#collisionCaption').textContent=t<.16?'第一帧，手在豆子左边。':t<.43?
+      (pointHit?'当前帧，挥球已经碰到豆子。':'当前帧，挥球停在豆子外。两帧都没有直接拍到接触。'):
+      pointHit?'这次挥得较慢，当前帧已经碰到豆子。两种检测都能命中。':
+      '两帧手位都在豆外，挥球却在两帧之间碰到了豆子。';
   };
   function frame(now){
     if(current!==6)return;
@@ -1536,7 +1513,7 @@ function startCollision(){
     showCollisionAt(t);
     if(t<1)animFrame=requestAnimationFrame(frame);else animFrame=0;
   }
-  animFrame = requestAnimationFrame(frame);
+  frame(start);
 }
 
 function setSpeed(s){
@@ -1547,48 +1524,6 @@ function setSpeed(s){
 $$('.collision-tools [data-speed]').forEach(function(b){
   b.addEventListener('click', function(){ setSpeed(b.dataset.speed); });
 });
-
-const phaseSteps = {
-  IDLE: ['等待开局','还没有对局，命中不会记分。','启动游戏','INITIALIZING'],
-  INITIALIZING: ['正在初始化','等待摄像头和模型准备好。','设备就绪','CALIBRATING'],
-  CALIBRATING: ['校准身体位置','正在确定身体的位置和活动范围。','校准完成','COUNTDOWN'],
-  COUNTDOWN: ['开场倒计时','倒计时结束后才开始记录得分。','倒计时结束','PLAYING'],
-  PLAYING: ['对局进行中','同一次挥球命中，可以记 1 分。','手动暂停','PAUSED'],
-  PAUSED: ['对局已暂停','暂停期间的命中不计入成绩。','继续对局','PLAYING'],
-  TRACKING_LOST: ['已丢失追踪','等待手位恢复稳定，此时不计分。','追踪恢复','PLAYING'],
-  FINISHING: ['正在结算','本局已结束，正在汇总成绩。','结算完成','RESULTS'],
-  RESULTS: ['展示本局成绩','结果已确认，本局停止收分。','返回大厅','IDLE']
-};
-let phase='IDLE';
-function showPhase(id){
-  phase=id;
-  const [name,rule,action]=phaseSteps[id];
-  const live=id==='PLAYING';
-  $('#phaseCode').textContent=id;
-  $('#phaseName').textContent=name;
-  $('#phaseRule').textContent=rule;
-  const card=$('#phaseCard');card.dataset.live=String(live);
-  $('#gateResult').textContent=live?'计分开启':'计分关闭';
-  $('#gateResult').removeAttribute('data-tested');
-  $('#stateStep').textContent=action+' →';
-  $('#stateLoss').hidden=$('#stateEnd').hidden=!live;
-  $('#stateReset').hidden=id==='IDLE';
-  for(const node of $$('#stateFlow .st-node, .branch-row .st-branch')){
-    const active=node.textContent===id;
-    node.classList.toggle('on',active);
-    if(active)node.setAttribute('aria-current','step');else node.removeAttribute('aria-current');
-  }
-}
-$('#stateStep').onclick=()=>showPhase(phaseSteps[phase][3]);
-$('#stateLoss').onclick=()=>{if(phase==='PLAYING')showPhase('TRACKING_LOST');};
-$('#stateEnd').onclick=()=>{if(phase==='PLAYING')showPhase('FINISHING');};
-$('#stateReset').onclick=()=>showPhase('IDLE');
-$('#testHit').onclick=()=>{
-  const result=$('#gateResult');
-  result.dataset.tested=phase==='PLAYING'?'scored':'blocked';
-  result.textContent=phase==='PLAYING'?'命中入账　+1 分':'命中未入账　+0 分';
-  if(!reduceMotion.matches)result.animate([{transform:'scale(1.09)'},{transform:'scale(1)'}],{duration:260});
-};
 
 /* ---------- 第 10 页 ---------- */
 var SCENES = {
@@ -1704,7 +1639,7 @@ function enterPage(n){
     case 3: setPipe(0); break;
     case 4: setMode('swing'); break;
     case 5: setJView('stable'); startJitter(); break;
-    case 6: setSpeed('fast'); showPhase('PLAYING'); break;
+    case 6: setSpeed('fast'); break;
     case 7: setScene('open'); break;
     case 8: break;
   }
